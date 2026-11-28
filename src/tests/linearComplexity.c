@@ -364,9 +364,28 @@ LinearComplexity_iterate(struct thread_state *thread_state)
 		 * Step 3: calculate the theoretical mean
 		 * NOTE: the conditional operator is checking if (M + 1) is even or odd
 		 */
-		mean = (M / 2.0)
-		       + (((M + 1) % 2) ? 10 : 8) / 36.0
-		       - (M / 3.0 + 2.0 / 9.0) / (double ) (1 << M);
+#if 0
+    /* RAF: error fix in calculating the average by M too big for shifting
+     *
+     * Start of iterate phase
+     * tests/linearComplexity.c:369:49: runtime error:
+     * shift exponent 500 is too large for 32-bit type 'int'
+     * Completed iteration 1 of 10 at 2026-11-28 23:12:37
+     * End of iterate phase
+     * ./sts -v 1 -I 10 -s -i 10 -T 8 -S 1048576 -F r -w test-10 ~/bin.01
+     */
+    mean = (M / 2.0)
+           + (((M + 1) % 2) ? 10 : 8) / 36.0
+           - (M / 3.0 + 2.0 / 9.0) / (double ) (1 << M);
+#else
+    /*
+     * The parity term is 10/36 for odd M and 8/36
+     * for even M, corresponding to (-1)^(M+1).
+     */
+    mean = (M / 2.0)
+           + (9.0 + ((M & 1) ? 1.0 : -1.0)) / 36.0
+           - ldexp(M / 3.0 + 2.0 / 9.0, -M);
+#endif
 
 		/*
 		 * Step 4: calculate a value of T
