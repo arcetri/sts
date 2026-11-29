@@ -37,10 +37,10 @@ homebrew_fftw=
 endif
 
 ifeq ($(homebrew_fftw),)
-LIBS= -lm -L/usr/local/lib -lfftw3 -pthread
+LIBS= -L/usr/local/lib -lfftw3 -pthread -lm --static
 LOC_INC= -I /usr/include -I /usr/global/include -I /usr/local/include
 else
-LIBS= -lm -L${homebrew_fftw}/lib -lfftw3 -pthread
+LIBS= -L${homebrew_fftw}/lib -lfftw3 -pthread -lm --static
 LOC_INC= -I /usr/include -I ${homebrew_fftw}/include
 endif
 
