@@ -11,6 +11,7 @@ The speedup branch computes **24x** (raw estimation) faster on average for the f
 | `raf/003` | `n: 128 t:8` | ` 0m  2.412s` | ` 0m 17.819s` | ` 0m  0.145s` | **nofix** |
 | `lbr/002` | `n:1024 t:8` | ` 7m 51.274s` | `61m 18.633s` | ` 0m  1.204s` | |
 | `raf/002` | `n:1024 t:8` | ` 0m 19.837s` | ` 2m 30.117s` | ` 0m  0.247s` | `23.76` |
+| `raf/004` | `n:1024 t:8` | ` 0m 18.847s` | ` 2m 22.487s` | ` 0m  0.241s` | **nofix** |
 - STS: all 15-tests active in the standard mix for NIST check
 - CPU: `Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz` (4c, 8t)
 - System settings: `pwr`: balanced, `fan`: 7-auto, `pwr`: on-line
