@@ -11,6 +11,9 @@ The speedup branch computes **24x** (raw estimation) faster on average for the f
 - STS: all 15-tests active in the standard mix for NIST check
 - CPU: `Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz` (4c, 8t)
 - System settings: `pwr`: balanced, `fan`: 7-auto, `pwr`: on-line
+- Output: `result.txt` identical, computed values differs ([a4e7f0a](https://github.com/robang74/nist-sts-ng/commit/a4e7f0a437940a03c41e937f936994e022fe9971))
+
+---
 
 ### Optimisation concept
 
@@ -19,6 +22,8 @@ The main idea behind this work is what have been done on github by
 - [AndreiBalan-dev/NIST-Statistical-Test-Suite/tree/speed-up-assess](https://github.com/AndreiBalan-dev/NIST-Statistical-Test-Suite/tree/speed-up-assess)
 
 The optimization principle has been transferred with the support of ChatGPT which artifacts have been saved in `speedup` folder for each of the six phases.
+
+---
 
 ### Performance increase
 
@@ -34,6 +39,8 @@ A single confrontation on a single system is merely indicative and cannot be tak
 Moreover, it has been speedup by another `7.64 / 5.76 = 1.33x` by achieving a more effective CPU allocation on computational workload, while the I/O workload appears negligible in all the cases.
 
 The manyfolds performance increase revealed a second order bottleneck: the workers management. Although it is related to reading data, it is not about I/O but about threads mutually blocking during the read. Which is necessary when reading from `stdin`, not when reading from a seekable file that can be accessed concurrently.
+
+---
 
 ### Test base
 
