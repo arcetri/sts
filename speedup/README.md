@@ -275,3 +275,39 @@ user  174.36
 sys     0.39
 ```
 
+---
+
+### MEMALIGN
+
+The memory alignement provides no observable performance improvement when the CPU (a mobile i5-8635U) is cooled down and set on balance mode (or full power mode):
+
+```console
+# aligned
+real  0m 19.453s
+user  2m 27.705s
+sys   0m  0.247s
+
+# vanilla
+real	0m 19.297s
+user	2m 24.099s
+sys   0m  0.356s
+```
+
+By contrast, the memory alignment seems to warm-up the CPU a lot more when it set on power-saving  mode and the fan tends to start very late. Wich triggers the thermal-throttle bottle-neck:
+
+```console
+# aligned
+real  0m 24.367s
+user  3m  2.609s
+sys   0m  0.734s
+
+# vanilla
+real  0m 22.812s
+user  2m 51.793s
+sys   0m  0.294s
+```
+
+Despite the memory alignement isn't complete because static structures have been left behind (if any, yet to check) the overall effect seems a higher data-bus pressure.
+
+This indicates that on high-end workstation and server, it can make a sort of difference also in terms of performance but it tends to be performance-antagonist on laptops.
+
