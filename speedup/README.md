@@ -3,6 +3,7 @@
 The speedup branch computes **24x** (raw estimation) faster on average for the full testsuite
 
 - Output **identical** for `result.txt` and `*/stats.txt` by [dolists.sh](../dolists.sh) `diff` check
+- Output **identical** for `finalAnalysisReport.txt` by command line `-Ov0` arguments
 
 | testlog   | type         | real          | user          | sys           | faster  |
 | --------- | ------------ | ------------- | ------------- | ------------- |:-------:|
