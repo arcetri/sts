@@ -2,6 +2,8 @@
 
 The speedup branch computes **24x** (raw estimation) faster on average for the full testsuite
 
+- Output **identical** for `result.txt` and `*/stats.txt` by [dolists.sh](../dolists.sh) `diff` check
+
 | testlog   | type         | real          | user          | sys           | faster  |
 | --------- | ------------ | ------------- | ------------- | ------------- |:-------:|
 | `lbr/001` | `n: 128 t:8` | ` 0m 53.774s` | ` 6m 57.553s` | ` 0m  0.279s` | |
@@ -12,8 +14,7 @@ The speedup branch computes **24x** (raw estimation) faster on average for the f
 - STS: all 15-tests active in the standard mix for NIST check
 - CPU: `Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz` (4c, 8t)
 - System settings: `pwr`: balanced, `fan`: 7-auto, `pwr`: on-line
-- Output: all identical in `result.txt` and `*/stats.txt`
-- **nofix**: runs without ([a4e7f0a](https://github.com/robang74/nist-sts-ng/commit/a4e7f0a437940a03c41e937f936994e022fe9971)) corrective patch
+- **nofix**: runs without calculation ([a4e7f0a](https://github.com/robang74/nist-sts-ng/commit/a4e7f0a437940a03c41e937f936994e022fe9971)) corrective patch
 
 ---
 
