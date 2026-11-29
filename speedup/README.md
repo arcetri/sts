@@ -25,6 +25,16 @@ Moreover, it has been speedup by another `7.64 / 5.76 = 1.33x` by achieving a mo
 
 The manyfolds performance increase revealed a second order bottleneck: the workers management. Although it is related to reading data, it is not about I/O but about threads mutually blocking during the read. Which is necessary when reading from `stdin`, not when reading from a seekable file that can be accessed concurrently.
 
+### Test base
+
+The `$n` has been set on `128` (short) or `1000` (long) while the `$t` on `1` (single) or `8` (multi) threads. The pairing is, obviously, short single-thread and long multi-thread.
+
+```sh
+roberto@x280[8]:~/robang74/nist-sts-ng$
+time ./sts -v 1 -I 10 -s -i $n -T $t -S 1048576 -F r
+  -w testbase ~/robang74/uchaosys/kdev/data32.bin.01
+```
+
 ---
 
 ### SPEEDUP
@@ -37,11 +47,6 @@ The manyfolds performance increase revealed a second order bottleneck: the worke
 * ratio `user / real` is `171.704 / 29.826` = **5.76**
 * expected max effectiveness: 6 threads on 8 cores
 
-```sh
-roberto@x280[8]:~/robang74/nist-sts-ng$
-time ./sts -v 1 -I 10 -s -i 1000 -T 8 -S 1048576 -F r
-    -w test-10 ~/robang74/uchaosys/kdev/data32.bin.01
-```
 ```console
 Testing data from file:
     /home/roberto/robang74/uchaosys/kdev/data32.bin.01
@@ -70,11 +75,6 @@ sys   0m  0.279s
 * ratio `user / real` is `9.015 / 9.074` = **99.35%**
 * entirely computational with a minimal I/O workload
 
-```sh
-roberto@x280[8]:~/robang74/nist-sts-ng$
-time ./sts -v 1 -I 10 -s -i 1000 -T 1 -S 1048576 -F r
-    -w test-10 ~/robang74/uchaosys/kdev/data32.bin.01
-```
 ```console
 Testing data from file:
     /home/roberto/robang74/uchaosys/kdev/data32.bin.01
@@ -110,11 +110,6 @@ sys   0m 0.036s
 * ratio `user / real` is `4057.6 / 530.80` = **7.64**
 * expected max effectiveness: 8 threads on 8 cores
 
-```sh
-roberto@x280[2]:~/robang74/nist-sts-ng$
-time ./sts -v 1 -I 10 -s -i 1000 -T 8 -S 1048576 -F r
-    -w test-10 ~/robang74/uchaosys/kdev/data32.bin.01
-```
 ```console
 Testing data from file:
     /home/roberto/robang74/uchaosys/kdev/data32.bin.01
@@ -144,11 +139,6 @@ sys    0m  3.246s
 * ratio `user / real` is `183.1 / 183.3` = **99.91%**
 * totally computational with a negligible I/O workload
 
-```sh
-roberto@x280[8]:~/robang74/nist-sts-ng$
-time ./sts -v 1 -I 10 -s -i 1000 -T 1 -S 1048576 -F r
-    -w test-10 ~/robang74/uchaosys/kdev/data32.bin.01
-```
 ```console
 Testing data from file:
     /home/roberto/robang74/uchaosys/kdev/data32.bin.01
@@ -190,11 +180,6 @@ This kind of I/O optimization has a little effect when data comes from `stdin`, 
 
 #### Cold-CPU start
 
-```sh
-roberto@x280[1]:~/robang74/nist-sts-ng$
-time ./sts -v 1 -I 10 -s -i 1000 -T 8 -S 1048576 -F r
-    -w test-10 ~/robang74/uchaosys/kdev/data32.bin.01
-```
 ```console
 Testing data from file:
     /home/roberto/robang74/uchaosys/kdev/data32.bin.01
@@ -218,11 +203,6 @@ sys   0m  0.356s
 
 #### Warn-CPU start
 
-```sh
-roberto@x280[1]:~/robang74/nist-sts-ng$
-time ./sts -v 1 -I 10 -s -i 1000 -T 8 -S 1048576 -F r
-    -w test-10 ~/robang74/uchaosys/kdev/data32.bin.01
-```
 ```console
 Testing data from file:
     /home/roberto/robang74/uchaosys/kdev/data32.bin.01
@@ -252,11 +232,6 @@ The mere use of `read()` instead `fgetc()` a 20% (circa)
 
 #### 64KiB read()
 
-```sh
-roberto@x280[1]:~/robang74/nist-sts-ng$
-time -p ./sts -v 1 -I 10 -s -i 1000 -T 8 -S 1048576 -F r
-    -w test-10 - <~/robang74/uchaosys/kdev/data32.bin.01
-```
 ```console
 Testing data from file: -
   test data will be read from standard input (stdin)
