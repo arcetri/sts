@@ -49,9 +49,10 @@ DIFF= diff
 # how to compile
 #
 LEGACY_LIBS= -lm -pthread
-LIBS= -L/usr/local/lib -lfftw3 $(LEGACY_LIB) --static -fsanitize=address,undefined
-#OPT= -O3 -s -g0
-DEBUG=-O1 -g3 -fsanitize=address,undefined -fno-omit-frame-pointer
+LIBS= -L/usr/local/lib -lfftw3 $(LEGACY_LIB) --static
+OPT= -O3 -s -g0 # -static
+# LIBS= -L/usr/local/lib -lfftw3 $(LEGACY_LIB) -fsanitize=address,undefined
+# DEBUG= -O1 -g3 -fsanitize=address,undefined -fno-omit-frame-pointer
 LOC_INC= -I /usr/include -I /usr/global/include -I /usr/local/include
 #CFLAGS= -std=c99 -D_ISOC99_SOURCE -Wall -Werror -pedantic -DDEBUG_LINT ${LOC_INC} ${OPT} ${DEBUG}
 #CFLAGS= -std=c99 -D_ISOC99_SOURCE -Wall -Werror -pedantic ${LOC_INC} ${OPT} ${DEBUG}
