@@ -2038,7 +2038,11 @@ void write_p_val_to_file(struct state *state)
 	/*
 	 * Compute the filename of the working file (.work)
 	 */
-	asprintf(&filename, "sts.%04ld.%ld.%ld.work", state->jobnum, state->tp.numOfBitStreams, state->tp.n);
+	if (asprintf(&filename, "sts.%04ld.%ld.%ld.work",
+		state->jobnum, state->tp.numOfBitStreams, state->tp.n) < 0)
+	{ 
+		errp(232, __func__, "error in asprintf(&filename), jobnum: %ld", state->jobnum);
+	}
 	work_filepath = filePathName(state->workDir, filename);
 	free(filename);
 
@@ -2119,7 +2123,11 @@ void write_p_val_to_file(struct state *state)
 	/*
 	 * Compute the final filename
 	 */
-	asprintf(&filename, "sts.%04ld.%ld.%ld.pvalues", state->jobnum, state->tp.numOfBitStreams, state->tp.n);
+	if( asprintf(&filename, "sts.%04ld.%ld.%ld.pvalues",
+		state->jobnum, state->tp.numOfBitStreams, state->tp.n) < 0)
+	{ 
+		errp(232, __func__, "error in asprintf(&filename), jobnum: %ld", state->jobnum);
+	}
 	final_filepath = filePathName(state->workDir, filename);
 
 	/*
