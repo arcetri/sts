@@ -6,7 +6,7 @@
 #
 # 	Landon Curt Noll
 # 	Tom Gilgan
-#	Riccardo Paccagnella
+# 	Riccardo Paccagnella
 #
 # See the README.md and the initial comment in sts.c for more information.
 #
@@ -35,6 +35,7 @@ MV= mv
 CMP= cmp
 CTAGS= ctags
 MKDIR= mkdir
+FIND= find
 MAKEDEPEND= makedepend
 EGREP= egrep
 FGREP= fgrep
@@ -48,16 +49,15 @@ DIFF= diff
 
 # how to compile
 #
-LEGACY_LIBS= -lm -pthread
-LIBS= -lm -L/usr/local/lib -lfftw3 -pthread
-#OPT=
-OPT= -O3
-#DEBUG=
-DEBUG= -g3
+LEGACY_LIBS= -lm -pthread --static
+LIBS= -L/usr/local/lib -lfftw3 $(LEGACY_LIB)
+OPT= -O3 -s -g0 # -static
+# LIBS= -L/usr/local/lib -lfftw3 $(LEGACY_LIB) -fsanitize=address,undefined
+# DEBUG= -O1 -g3 -fsanitize=address,undefined -fno-omit-frame-pointer
 LOC_INC= -I /usr/include -I /usr/global/include -I /usr/local/include
 #CFLAGS= -std=c99 -D_ISOC99_SOURCE -Wall -Werror -pedantic -DDEBUG_LINT ${LOC_INC} ${OPT} ${DEBUG}
 #CFLAGS= -std=c99 -D_ISOC99_SOURCE -Wall -Werror -pedantic ${LOC_INC} ${OPT} ${DEBUG}
-CFLAGS= -std=c99 -D_ISOC99_SOURCE -Wall -pedantic ${LOC_INC} ${OPT} ${DEBUG}
+CFLAGS= -std=c99 -D_ISOC99_SOURCE -Wall -pedantic ${LOC_INC} ${DEBUG} ${OPT}
 
 # locations
 #
@@ -74,16 +74,17 @@ CSRC= sts.c tests/frequency.c tests/blockFrequency.c \
 	tests/approximateEntropy.c tests/randomExcursions.c \
 	tests/randomExcursionsVariant.c tests/linearComplexity.c \
 	utils/dfft.c utils/cephes.c utils/matrix.c utils/utilities.c \
-	utils/parse_args.c utils/debug.c utils/dyn_alloc.c utils/driver.c
+	utils/parse_args.c utils/debug.c utils/dyn_alloc.c utils/driver.c \
+	utils/packed.c
 
 HSRC= utils/cephes.h utils/config.h utils/defs.h \
 	utils/dfft.h utils/externs.h \
 	utils/matrix.h utils/stat_fncs.h utils/utilities.h utils/debug.h \
-	utils/dyn_alloc.h
+	utils/dyn_alloc.h utils/packed.h
 
 SRCS= ${CSRC} ${HSRC}
 
-LEGACY_ONLY_OBJ= utils/dyn_alloc_legacy.o \
+LEGACY_ONLY_OBJ= utils/dyn_alloc_legacy.o utils/packed_legacy.o \
       utils/dfft.o tests/discreteFourierTransform_legacy.o \
       sts_legacy.o tests/frequency_legacy.o tests/blockFrequency_legacy.o \
       tests/cusum_legacy.o tests/runs_legacy.o tests/longestRunOfOnes_legacy.o \
@@ -96,7 +97,7 @@ LEGACY_ONLY_OBJ= utils/dyn_alloc_legacy.o \
       utils/utilities_legacy.o \
       utils/parse_args_legacy.o utils/debug_legacy.o utils/driver_legacy.o
 
-MODERN_ONLY_OBJ= utils/dyn_alloc.o \
+MODERN_ONLY_OBJ= utils/dyn_alloc.o utils/packed.o \
       sts.o tests/frequency.o tests/blockFrequency.o \
       tests/cusum.o tests/runs.o tests/longestRunOfOnes.o \
       tests/serial.o tests/rank.o tests/discreteFourierTransform.o \
@@ -153,12 +154,10 @@ sts_legacy_fft: ${OBJ_LEGACY}
 	${CC} ${CFLAGS} ${OBJ_LEGACY} ${LEGACY_LIBS} -o $@
 
 ../sts: sts
-	${RM} -f $@
-	${CP} -f -p sts $@
+	${MV} -f sts $@
 
 ../sts_legacy_fft: sts_legacy_fft
-	${RM} -f $@
-	${CP} -f -p sts_legacy_fft $@
+	${MV} -f sts_legacy_fft $@
 
 # object dependencies and rules
 #
@@ -282,6 +281,12 @@ utils/matrix_legacy.o: utils/matrix.c
 utils/cephes.o: utils/cephes.c
 	${CC} -c -o $@ ${CFLAGS} utils/cephes.c
 
+utils/packed.o: utils/packed.c
+	${CC} -c -o $@ ${CFLAGS} utils/packed.c
+
+utils/packed_legacy.o: utils/packed.c
+	${CC} -c -o $@ ${CFLAGS} -DLEGACY_FFT utils/packed.c
+
 utils/cephes_legacy.o: utils/cephes.c
 	${CC} -c -o $@ ${CFLAGS} -DLEGACY_FFT utils/cephes.c
 
@@ -310,6 +315,7 @@ mkapertemplate: ../tools/mkapertemplate.c utils/debug.o
 #
 clean:
 	${RM} -f ${OBJ} ${LEGACY_ONLY_OBJ}
+	${FIND} . \( -name '*.rej' -o -name '*.orig' \) -delete
 
 clobber: clean
 	@for i in ${TARGETS} ${LEGACY_TARGETS} tags Makefile.bak mkapertemplate; do \
@@ -495,3 +501,7 @@ utils/dyn_alloc.o: utils/externs.h utils/defs.h utils/debug.h
 utils/dyn_alloc.o: utils/utilities.h
 utils/driver.o: utils/defs.h utils/utilities.h utils/debug.h
 utils/driver.o: utils/stat_fncs.h
+utils/packed.o utils/packed_legacy.o: utils/packed.h utils/defs.h utils/debug.h
+utils/utilities.o utils/utilities_legacy.o: utils/packed.h
+tests/frequency.o tests/frequency_legacy.o tests/blockFrequency.o tests/blockFrequency_legacy.o: utils/packed.h
+tests/runs.o tests/runs_legacy.o tests/cusum.o tests/cusum_legacy.o: utils/packed.h

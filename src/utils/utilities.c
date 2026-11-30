@@ -40,6 +40,7 @@
 #include <limits.h>
 #include <pthread.h>
 #include <unistd.h>
+#include <sys/types.h>
 
 // for checking dir
 #include <fcntl.h>
@@ -52,8 +53,33 @@
 // sts includes
 #include "../utils/externs.h"
 #include "utilities.h"
+#include "packed.h"
 #include "debug.h"
 
+#include <errno.h>
+#include <unistd.h>
+
+/*
+ * Reusable read-ahead buffer for serialized stdin access.
+ * The existing worker mutex protects its use.
+ */
+#define DATASIZ (64U * 1024U)
+
+#ifdef __STDC_VERSION__
+#   if __STDC_VERSION__ >= 201112L
+#   include <stdalign.h>
+#   define ALIGN8_BEFORE alignas(8)
+#   define ALIGN8_AFTER
+#   endif
+#endif
+
+#ifndef ALIGN8_BEFORE
+#define ALIGN8_BEFORE
+#define ALIGN8_AFTER __attribute__((aligned(8)))
+#endif
+
+#define ALIGNED_DATA_BUFFER(_type, _nme, _len) \
+    ALIGN8_BEFORE _type _nme[_len] ALIGN8_AFTER
 
 /*
  * Forward static function declarations
@@ -65,7 +91,6 @@ static void handleFileBasedBitStreams(struct state *state);
 static void *testBits(void *thread_args);
 static void parseBitsASCIIInput(struct thread_state *thread_state);
 static void parseBitsBinaryInput(struct thread_state *thread_state);
-
 
 /*
  * getNumber - get a number from a stream
@@ -1484,6 +1509,7 @@ handleFileBasedBitStreams(struct state *state)
 	pthread_t thread[state->numberOfThreads];
 	pthread_attr_t attr;
 	pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
+	pthread_mutex_t input_mutex = PTHREAD_MUTEX_INITIALIZER;
 	struct thread_state *thread_args = malloc(state->numberOfThreads * sizeof(struct thread_state));
 	void *status;
 
@@ -1541,6 +1567,7 @@ handleFileBasedBitStreams(struct state *state)
 		thread_args[i].global_state = state;
 		thread_args[i].thread_id = i;
 		thread_args[i].mutex = &mutex;
+		thread_args[i].input_mutex = &input_mutex;
 
 		io_ret = pthread_create(&thread[i], &attr, testBits, &thread_args[i]);
 		if (io_ret != 0) {
@@ -1560,6 +1587,7 @@ handleFileBasedBitStreams(struct state *state)
 			errp(224, __func__, "error on pthread_join()");
 		}
 	}
+	pthread_mutex_destroy(&input_mutex);
 	pthread_mutex_destroy(&mutex);
 
 	dbg(DBG_LOW, "End of iterate phase\n");
@@ -1582,7 +1610,7 @@ static void
 *testBits(void *thread_args)
 {
 	struct thread_state *thread_state = (struct thread_state *) thread_args;
-	char buf[BUFSIZ + 1];	// time string buffer
+	ALIGNED_DATA_BUFFER(char, buf, BUFSIZ + 1);	// time string buffer
 
 	/*
 	 * Check preconditions (firewall)
@@ -1609,15 +1637,34 @@ static void
 		state->iterationsMissing -= 1;
 
 		/*
-		 * Parse and data for this iteration
+		 * stdin is sequential, and legacy output preserves input-order records:
+		 * keep job assignment and parsing in the same critical section there.
 		 */
-		if (state->dataFormat == FORMAT_ASCII_01) {
-			parseBitsASCIIInput(thread_state);
+		if (state->stdinData == true || state->legacy_output == true) {
+			if (state->dataFormat == FORMAT_ASCII_01) {
+				parseBitsASCIIInput(thread_state);
+			} else {
+				parseBitsBinaryInput(thread_state);
+			}
+			pthread_mutex_unlock(thread_state->mutex);
 		} else {
-			parseBitsBinaryInput(thread_state);
+			/* File-backed jobs have deterministic, independent offsets. */
+			pthread_mutex_unlock(thread_state->mutex);
+			if (state->dataFormat == FORMAT_ASCII_01)
+				pthread_mutex_lock(thread_state->input_mutex);
+
+			if (state->dataFormat == FORMAT_ASCII_01) {
+				parseBitsASCIIInput(thread_state);
+			} else {
+				parseBitsBinaryInput(thread_state);
+			}
+			if (state->dataFormat == FORMAT_ASCII_01)
+				pthread_mutex_unlock(thread_state->input_mutex);
 		}
 
-		pthread_mutex_unlock(thread_state->mutex);
+		/* Build per-worker packed data outside the input mutex. */
+		if (state->epsilon_words != NULL)
+			sts_prepare_packed_stream(state, thread_state->thread_id);
 
 		/*
 		 * Perform one iteration on the bitstreams read from the streamFile
@@ -1742,9 +1789,15 @@ parseBitsBinaryInput(struct thread_state *thread_state)
 	long int num_0s;	// Count of 0 bits processed
 	long int num_1s;	// Count of 1 bits processed
 	long int bitsRead;	// Number of bits to read and process
-	bool done;		// true ==> we have converted enough data
-	BYTE byte;		// single bite
-	int io_ret;		// I/O return status
+	bool done = false;	// true ==> we have converted enough data
+	int io_ret; 		// I/O return status
+	int input_fd = fileno(stdin); // explicit init, just in case
+	ssize_t nread;
+	size_t bytes_left;
+	size_t i;
+	off_t offset;
+
+	ALIGNED_DATA_BUFFER(BYTE, buffer, DATASIZ);
 
 	/*
 	 * Check preconditions (firewall)
@@ -1761,44 +1814,79 @@ parseBitsBinaryInput(struct thread_state *thread_state)
 	}
 
 	/*
-	 * If not reading randdata from stdin,
-	 * Seek to the position of the first bit which has not been copied into the stream yet
-	 */
-	if (state->stdinData == false &&
-	    fseek(state->streamFile, state->base_seek + thread_state->iteration_being_done * state->tp.n /
-							BITS_N_BYTE, SEEK_SET) != 0) {
-
-		errp(226, __func__, "could not seek %ld further into file: %s",
-		     thread_state->iteration_being_done * state->tp.n / BITS_N_BYTE, state->randomDataPath);
-	}
-
-	/*
 	 * Copy the next n bits from the streamFile to epsilon
 	 */
 	num_0s = 0;
 	num_1s = 0;
 	bitsRead = 0;
-	clearerr(state->streamFile);
-	do {
-		/*
-		 * Read the next binary octet
-		 */
-		io_ret = fgetc(state->streamFile);
-		if (ferror(state->streamFile)) {
-			errp(226, __func__, "read error while reading file: %s", state->randomDataPath);
-		} else if (feof(state->streamFile) || io_ret == EOF) {
-			err(226, __func__, "encounted EOF (end of file) while reading file: %s: %ld bits were read before EOF",
-			    state->randomDataPath, bitsRead);
-		} else if (io_ret < 0) {
-			errp(226, __func__, "unexpected fgetc return while reading file: %s", state->randomDataPath);
-		}
-		byte = (BYTE) io_ret;
 
+	input_fd = fileno(state->streamFile); // also here for maximum flexibility
+	if (state->stdinData == false) {
 		/*
-		 * Add bits of the octet to the epsilon bit stream
+		 * Every file-backed iteration has its own absolute offset. Use
+		 * pread() so workers can read and unpack concurrently without
+		 * sharing the FILE cursor or holding the job-counter mutex.
 		 */
-		done = copyBitsToEpsilon(state, thread_state->thread_id, &byte, BITS_N_BYTE, &num_0s, &num_1s, &bitsRead);
-	} while (done == false);
+		if (input_fd < 0)
+			errp(226, __func__, "fileno failed for input file: %s", state->randomDataPath);
+		offset = (off_t)state->base_seek +
+			 ((off_t)thread_state->iteration_being_done * (off_t)state->tp.n) / BITS_N_BYTE;
+		bytes_left = (size_t)(state->tp.n / BITS_N_BYTE +
+				     (state->tp.n % BITS_N_BYTE != 0));
+		while (bytes_left > 0 && done == false) {
+			size_t request = bytes_left < sizeof(buffer) ? bytes_left : sizeof(buffer);
+			do {
+				nread = pread(input_fd, buffer, request, offset);
+			} while (nread < 0 && errno == EINTR);
+			if (nread < 0) {
+				errp(226, __func__, "read error while reading file: %s", state->randomDataPath);
+			} else if (nread == 0) {
+				err(226, __func__, "encounted EOF (end of file) while reading file: %s: %ld bits were read before EOF",
+				    state->randomDataPath, bitsRead);
+			}
+			for (i = 0; i < (size_t)nread && done == false; i++) {
+				done = copyBitsToEpsilon(state, thread_state->thread_id, &buffer[i],
+							BITS_N_BYTE, &num_0s, &num_1s, &bitsRead);
+			}
+			offset += nread;
+			bytes_left -= (size_t)nread;
+		}
+	} else {
+		/* stdin has no independent offset; its consumer remains serialized. */
+		clearerr(state->streamFile);
+		do {
+			size_t bits_left;
+			size_t bytes_left;
+			size_t bytes_wanted;
+			ssize_t bytes_read;
+
+			bits_left = (size_t)(state->tp.n - bitsRead);
+			if (bits_left == 0) {
+				done = true;
+				break;
+			}
+
+			bytes_left = (bits_left + BITS_N_BYTE - 1) / BITS_N_BYTE;
+			bytes_wanted = (bytes_left > DATASIZ) ? DATASIZ : bytes_left;
+
+			do {
+				bytes_read = read(input_fd, buffer, bytes_wanted);
+			} while (bytes_read < 0 && errno == EINTR);
+
+			if (bytes_read < 0) {
+				errp(226, __func__, "read(stdin) failed: %s\n", strerror(errno));
+			} else
+			if (bytes_read == 0) {
+				warnp(__func__, "unexpected EOF on stdin\n");
+				done = true;
+				break;
+			}
+
+			done = copyBitsToEpsilon(state, thread_state->thread_id,
+				buffer, (size_t)bytes_read * BITS_N_BYTE,
+				&num_0s, &num_1s, &bitsRead);
+		} while (done == false);
+	}
 
 	/*
 	 * Write stats to freq.txt if in legacy_output mode
@@ -1950,7 +2038,11 @@ void write_p_val_to_file(struct state *state)
 	/*
 	 * Compute the filename of the working file (.work)
 	 */
-	asprintf(&filename, "sts.%04ld.%ld.%ld.work", state->jobnum, state->tp.numOfBitStreams, state->tp.n);
+	if (asprintf(&filename, "sts.%04ld.%ld.%ld.work",
+		state->jobnum, state->tp.numOfBitStreams, state->tp.n) < 0)
+	{ 
+		errp(232, __func__, "error in asprintf(&filename), jobnum: %ld", state->jobnum);
+	}
 	work_filepath = filePathName(state->workDir, filename);
 	free(filename);
 
@@ -2031,7 +2123,11 @@ void write_p_val_to_file(struct state *state)
 	/*
 	 * Compute the final filename
 	 */
-	asprintf(&filename, "sts.%04ld.%ld.%ld.pvalues", state->jobnum, state->tp.numOfBitStreams, state->tp.n);
+	if( asprintf(&filename, "sts.%04ld.%ld.%ld.pvalues",
+		state->jobnum, state->tp.numOfBitStreams, state->tp.n) < 0)
+	{ 
+		errp(232, __func__, "error in asprintf(&filename), jobnum: %ld", state->jobnum);
+	}
 	final_filepath = filePathName(state->workDir, filename);
 
 	/*

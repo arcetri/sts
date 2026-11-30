@@ -24,6 +24,7 @@
 #ifndef DEFS_H
 #   define DEFS_H
 
+#   include <stdint.h>
 #   include "../utils/config.h"
 #   include "../utils/dyn_alloc.h"
 #   include <pthread.h>
@@ -340,6 +341,24 @@ struct metric_results {
 	long int random_excursions_var[4];
 };
 
+/* Per-stream summaries reused by several statistical tests. */
+struct sts_walk_summary {
+	long int sum;             /* final +/-1 walk sum */
+	long int sup;             /* maximum partial sum, including initial zero */
+	long int inf;             /* minimum partial sum, including initial zero */
+	long int invalid;         /* input bytes other than 0 or 1 */
+	long int excursion_cycles; /* completed and final partial cycles */
+	long int excursion_cycle_bins[DEGREES_OF_FREEDOM_RND_EXCURSION]
+		[NUMBER_OF_STATES_RND_EXCURSION];
+	long int excursion_last_cycle_visits[NUMBER_OF_STATES_RND_EXCURSION];
+	long int excursion_variant_visits[NUMBER_OF_STATES_RND_EXCURSION_VAR];
+	/* Shared largest-window histogram for Serial and Approximate Entropy.
+	 * The pointer aliases one of the existing per-thread test workspaces
+	 * (serial_v or apen_C); it is never separately allocated or freed. */
+	long int *pattern_histogram;
+	long int pattern_histogram_bits;
+};
+
 /*
  * Special data for each template of each iteration in p_val (instead of just p_value doubles) for the NONOVERLAPPING test
  */
@@ -484,13 +503,18 @@ struct state {
 	double **rnd_excursion_pi_terms;	// Theoretical probabilities for states of TEST_RND_EXCURSION_VAR
 
 	bool legacy_output;			// true ==> try to mimic output format of legacy code
+	uint64_t **epsilon_words;		// MSB-first packed stream, per worker
+	long int *epsilon_ones;		// Number of one bits, per worker
+	struct sts_walk_summary *walk_summary;	// +/-1 walk summary, per worker
+	double *universal_logdist;	// Shared log2(distance) table for TEST_UNIVERSAL
 };
 
 struct thread_state {
 	long int thread_id;
 	struct state *global_state;
 	long int iteration_being_done;
-	pthread_mutex_t *mutex;
+	pthread_mutex_t *mutex;             /* Short job-counter critical section */
+	pthread_mutex_t *input_mutex;       /* Shared stdio input (ASCII files) */
 };
 
 /* *INDENT-ON* */

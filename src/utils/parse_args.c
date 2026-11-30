@@ -7,6 +7,7 @@
  *      Landon Curt Noll
  *      Tom Gilgan
  *      Riccardo Paccagnella
+ *      Roberto A. Foglietta
  *
  * See the README.md and the initial comment in sts.c for more information.
  *
@@ -284,8 +285,12 @@ static struct state const defaultstate = {
 	NULL,
 	NULL,
 
-	// legacy_output
+	// legacy_output and appended packed-stream fields
 	false,
+	NULL,	// epsilon_words
+	NULL,	// epsilon_ones
+	NULL,	// walk_summary
+	NULL,	// universal_logdist
 /* *INDENT-ON* */
 };
 
