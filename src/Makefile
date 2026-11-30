@@ -153,12 +153,10 @@ sts_legacy_fft: ${OBJ_LEGACY}
 	${CC} ${CFLAGS} ${OBJ_LEGACY} ${LEGACY_LIBS} -o $@
 
 ../sts: sts
-	${RM} -f $@
-	${CP} -f -p sts $@
+	${MV} -f sts $@
 
 ../sts_legacy_fft: sts_legacy_fft
-	${RM} -f $@
-	${CP} -f -p sts_legacy_fft $@
+	${MV} -f sts_legacy_fft $@
 
 # object dependencies and rules
 #
