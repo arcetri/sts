@@ -73,7 +73,7 @@ debug_make:
 legacy:
 	cd ${SRC}; $(MAKE) $@ ${PASSDOWN_VARS}
 
-sts: ${SRC}/sts
+sts:
 	cd ${SRC}; $(MAKE) ../sts ${PASSDOWN_VARS}
 
 sts_legacy_fft: ${SRC}/sts_legacy_fft
