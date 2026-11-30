@@ -1791,7 +1791,7 @@ parseBitsBinaryInput(struct thread_state *thread_state)
 	long int bitsRead;	// Number of bits to read and process
 	bool done = false;	// true ==> we have converted enough data
 	int io_ret; 		// I/O return status
-	int input_fd;
+	int input_fd = fileno(stdin); // explicit init, just in case
 	ssize_t nread;
 	size_t bytes_left;
 	size_t i;
@@ -1820,13 +1820,13 @@ parseBitsBinaryInput(struct thread_state *thread_state)
 	num_1s = 0;
 	bitsRead = 0;
 
+	input_fd = fileno(state->streamFile); // also here for maximum flexibility
 	if (state->stdinData == false) {
 		/*
 		 * Every file-backed iteration has its own absolute offset. Use
 		 * pread() so workers can read and unpack concurrently without
 		 * sharing the FILE cursor or holding the job-counter mutex.
 		 */
-		input_fd = fileno(state->streamFile);
 		if (input_fd < 0)
 			errp(226, __func__, "fileno failed for input file: %s", state->randomDataPath);
 		offset = (off_t)state->base_seek +
