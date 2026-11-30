@@ -1791,7 +1791,7 @@ parseBitsBinaryInput(struct thread_state *thread_state)
 	long int bitsRead;	// Number of bits to read and process
 	bool done = false;	// true ==> we have converted enough data
 	int io_ret; 		// I/O return status
-	int input_fd;
+	int input_fd = fileno(stdin); // explicit init, just in case
 	ssize_t nread;
 	size_t bytes_left;
 	size_t i;
