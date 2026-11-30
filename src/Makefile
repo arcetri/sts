@@ -278,14 +278,13 @@ utils/matrix_legacy.o: utils/matrix.c
 	${CC} -c -o $@ ${CFLAGS} -DLEGACY_FFT utils/matrix.c
 
 utils/cephes.o: utils/cephes.c
+	${CC} -c -o $@ ${CFLAGS} utils/cephes.c
 
 utils/packed.o: utils/packed.c
 	${CC} -c -o $@ ${CFLAGS} utils/packed.c
 
 utils/packed_legacy.o: utils/packed.c
 	${CC} -c -o $@ ${CFLAGS} -DLEGACY_FFT utils/packed.c
-
-	${CC} -c -o $@ ${CFLAGS} utils/cephes.c
 
 utils/cephes_legacy.o: utils/cephes.c
 	${CC} -c -o $@ ${CFLAGS} -DLEGACY_FFT utils/cephes.c
