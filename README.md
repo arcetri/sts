@@ -8,6 +8,9 @@
 >
 > Despite the first tests indicating identical outputs, the speedup refactoring isn't widely tested. Therefore, until confirmed equivalent also for certifications, use the speedup version as a shortcut for preliminary tests, only.
 
+- [master](https://github.com/robang74/nist-sts-ng/tree/master) is the original branch from which this project has forked.
+- [uchaosys](https://github.com/robang74/nist-sts-ng/tree/uchaosys) is the default branch, while others are only for development.
+
 ---
 
 ### TL;DR
