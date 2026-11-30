@@ -6,7 +6,11 @@ The argument about auto-tuning the parameters is simple: 16384 is a clean,
 reproducible, binary-aligned choice that satisfies NIST's constraints, whereas
 10486 is merely the smallest integer satisfying those constraints. The two are
 not equivalent in terms of introducing discrete FFT artifacts. In fact, in this
-case below the "bad one" stays 1.26 standard deviation from the the "good one".
+case below the "bad one" stays 1.26 standard deviations from the the "good one".
+
+- 99 auto-tuned result (M = 10486 --> N = 99): 1013 / 1024 = 98.93%
+- A clean result by N = 64 or N = 2: between 1017 and 1019 / 1024
+- The distance of 4 over 1024 between observable is 1.26 sigmas
 
 ---
 
