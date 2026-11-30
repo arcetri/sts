@@ -35,6 +35,7 @@ MV= mv
 CMP= cmp
 CTAGS= ctags
 MKDIR= mkdir
+FIND= find
 MAKEDEPEND= makedepend
 EGREP= egrep
 FGREP= fgrep
@@ -314,6 +315,7 @@ mkapertemplate: ../tools/mkapertemplate.c utils/debug.o
 #
 clean:
 	${RM} -f ${OBJ} ${LEGACY_ONLY_OBJ}
+	${FIND} . \( -name '*.rej' -o -name '*.orig' \) -delete
 
 clobber: clean
 	@for i in ${TARGETS} ${LEGACY_TARGETS} tags Makefile.bak mkapertemplate; do \

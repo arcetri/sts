@@ -88,8 +88,8 @@ ${SRC}/sts_legacy_fft:
 # utility rules
 #
 clean:
-	cd ${SRC}; $(MAKE) $@ ${PASSDOWN_VARS}
-	rm -f sts $$(find . -name \*.rej; find . -name \*.orig)
+	cd ${SRC} && $(MAKE) $@ ${PASSDOWN_VARS}
+	rm -f sts sts_legacy_fft
 
 clobber:
 	cd ${SRC}; $(MAKE) $@ ${PASSDOWN_VARS}
