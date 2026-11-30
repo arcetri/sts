@@ -48,8 +48,8 @@ DIFF= diff
 
 # how to compile
 #
-LEGACY_LIBS= -lm -pthread
-LIBS= -L/usr/local/lib -lfftw3 $(LEGACY_LIB) --static
+LEGACY_LIBS= -lm -pthread --static
+LIBS= -L/usr/local/lib -lfftw3 $(LEGACY_LIB)
 OPT= -O3 -s -g0 # -static
 # LIBS= -L/usr/local/lib -lfftw3 $(LEGACY_LIB) -fsanitize=address,undefined
 # DEBUG= -O1 -g3 -fsanitize=address,undefined -fno-omit-frame-pointer
