@@ -150,8 +150,13 @@ BlockFrequency_init(struct state *state)
 	 * Since MAX_N_BLOCK_FREQUENCY is 100, the smallest integer
 	 * satisfying N < 100 is floor(n/100) + 1.
 	 */
+
+  /* RAF: power of two, to avoid discrete FFT artifacts
+   * while 1/2 is the best compromise RAM vs reliability
+   * read more in raf-discrete-dfft-artifacts-issue.md file.
+   */
 	requested_M = M;
-	min_M = n / MAX_N_BLOCK_FREQUENCY + 1;
+	min_M = ((n+1) >> 1) + 1;
 	if (min_M < MIN_M_BLOCK_FREQUENCY)
 		min_M = MIN_M_BLOCK_FREQUENCY;
 
