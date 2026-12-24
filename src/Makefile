@@ -27,26 +27,28 @@
 # utilities
 #
 SHELL= bash
+#
 CC= cc
-INSTALL= install
-UNCOMPRESS= uncompress
-RM= rm
-CP= cp
-MV= mv
 CMP= cmp
+CP= cp
 CTAGS= ctags
-MKDIR= mkdir
-FIND= find
-MAKEDEPEND= makedepend
+DIFF= diff
 EGREP= egrep
 FGREP= fgrep
+FIND= find
+INDENT= indent
+INSTALL= install
+LN= ln
+MAKEDEPEND= makedepend
+MKDIR= mkdir
+MV= mv
+OSX_MALLOC_ENV= MallocGuardEdges=1 MallocStackLogging=1 MallocStackLoggingNoCompact=1 \
+		MallocScribble=1 MallocCheckHeapAbort=1 MallocErrorAbort=1 MallocCorruptionAbort=1
+RM= rm
+TEE= tee
+UNCOMPRESS= uncompress
 VALGRIND= valgrind
 VALGRIND_OPTIONS= --leak-check=full --show-reachable=yes --tool=memcheck -v
-OSX_MALLOC_ENV= MallocGuardEdges=1 MallocStackLogging=1 MallocStackLoggingNoCompact=1 \
-    MallocScribble=1 MallocCheckHeapAbort=1 MallocErrorAbort=1 MallocCorruptionAbort=1
-TEE= tee
-INDENT= indent
-DIFF= diff
 
 # how to compile
 #
@@ -163,10 +165,10 @@ sts_legacy_fft: ${OBJ_LEGACY}
 	${CC} ${CFLAGS} ${OBJ_LEGACY} ${LEGACY_LIBS} -o $@
 
 ../sts: sts
-	${MV} -f sts $@
+	${LN} -f sts $@
 
 ../sts_legacy_fft: sts_legacy_fft
-	${MV} -f sts_legacy_fft $@
+	${LN} -f sts_legacy_fft $@
 
 # object dependencies and rules
 #

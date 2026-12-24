@@ -25,8 +25,12 @@
 # Share and enjoy! :-)
 
 SHELL= bash
+#
+FILE= file
+LN= ln
 MAKE= make
 NPRC= $(shell nproc)
+RM= rm
 
 # HomeBrew on macOS overrides (or lack of override is not found)
 #
@@ -70,8 +74,8 @@ fallback:
 
 sts-static:
 	${MAKE} EXTRA_CFLAGS="-static" EXTRA_LDFLAGS="-static" sts
-	ln -sf sts sts-static
-	file $@
+	${LN} -sf sts sts-static
+	${FILE} $@
 
 # debug_make allows you to deterlime how HomeBrew (or lack) impacts compilation
 #
@@ -103,11 +107,11 @@ legacy:
 
 sts:
 	${SRCMAKE} ../sts ${PASSDOWN_VARS}
-	file $@
+	${FILE} $@
 
 sts_legacy_fft: ${SRC}/sts_legacy_fft
 	${SRCMAKE} ../sts_legacy_fft ${PASSDOWN_VARS}
-	file $@
+	${FILE} $@
 
 ${SRC}/sts:
 	${SRCMAKE} all ${PASSDOWN_VARS}
@@ -120,8 +124,9 @@ ${SRC}/sts_legacy_fft:
 clean:
 	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
-clobber: clean
-	rm -f sts sts-static sts_legacy_fft
+clobber:
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
+	${RM} -f sts sts-static sts_legacy_fft
 
 tags:
 	${SRCMAKE} $@ ${PASSDOWN_VARS}
