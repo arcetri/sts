@@ -53,10 +53,12 @@ PASSDOWN_VARS= LIBS='${LIBS}' homebrew_fftw='${homebrew_fftw}' LOC_INC='${LOC_IN
 SRC= src
 SRCMAKE= ${MAKE} -C ${SRC} -j ${NPRC}
 
+.PHONY: all fallback sts-static
+
 # default rules, fallback dynamic linking
 #
 all:
-	@${MAKE} sts-static || { rm -f sts; ${MAKE} fallback; }
+	@${MAKE} sts-static || { rm -f sts sts-static; ${MAKE} fallback; }
 
 fallback:
 	@echo

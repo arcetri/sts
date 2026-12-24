@@ -51,7 +51,7 @@ DIFF= diff
 # how to compile
 #
 LEGACY_LIBS= -lm -pthread
-LIBS= -L/usr/local/lib -lfftw3 ${LEGACY_LIB} ${EXTRA_LDLAGS}
+LIBS= -L/usr/local/lib -lfftw3 ${LEGACY_LIB} ${EXTRA_LDFLAGS}
 OPT= -O3 -s -g0 -fPIC -Wno-unused-command-line-argument ${EXTRA_CFLAGS}
 # LIBS= -L/usr/local/lib -lfftw3 ${LEGACY_LIB} -fsanitize=address,undefined
 # DEBUG= -O1 -g3 -fsanitize=address,undefined -fno-omit-frame-pointer
