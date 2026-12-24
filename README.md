@@ -8,6 +8,8 @@ Changes (above) have been upstreamed by three pull requests [15](https://github.
 
 - [github.com/robang74/nist-sts-ng/releases](https://github.com/robang74/nist-sts-ng/releases)
 
+The pre-built static linked ELF64 binary can be downloaded from Releases.
+
 ```
 ff08b53ea08356919eb081f9273a0ab7918a1c952c541aef7914172896010332  sts-static-amd64-3.3.0
 a5d5745892d17f58deb9902a500611e66d1801ac15dad3cabd4f71565d392dbe  sts-static-amd64-3.3.0.gz
@@ -15,7 +17,7 @@ a5d5745892d17f58deb9902a500611e66d1801ac15dad3cabd4f71565d392dbe  sts-static-amd
 57315a133fe2825c42b6a2b7b8ca151d67e1aabb2fd8cf0c48810fa9fdb2ee53  sts-static-arm64-3.3.0.gz
 ```
 
-The pre-built static linked ELF64 binary can be downloaded from Releases.
+In particular, the *after-the-merge* **STS 3.3.0** from build commit [72211e0](https://github.com/robang74/nist-sts-ng/releases/tag/72211e0) as signed above.
 
 ```
 usage:   sts [-v level] [-A] [-t test1[,test2]..]
