@@ -305,7 +305,7 @@
 
 
 // STS version
-const char *const version = "3.2.8";
+const char *const version = "3.2.9";
 
 // Program name
 char *program = "sts";
