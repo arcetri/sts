@@ -51,7 +51,7 @@ DIFF= diff
 #
 LEGACY_LIBS= -lm -pthread --static
 LIBS= -L/usr/local/lib -lfftw3 $(LEGACY_LIB)
-OPT= -O3 -s -g0 -static
+OPT= -O3 -s -g0 -fPIC -static -Wno-unused-command-line-argument
 # LIBS= -L/usr/local/lib -lfftw3 $(LEGACY_LIB) -fsanitize=address,undefined
 # DEBUG= -O1 -g3 -fsanitize=address,undefined -fno-omit-frame-pointer
 LOC_INC= -I /usr/include -I /usr/global/include -I /usr/local/include
