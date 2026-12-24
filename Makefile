@@ -51,12 +51,12 @@ endif
 PASSDOWN_VARS= LIBS='${LIBS}' homebrew_fftw='${homebrew_fftw}' LOC_INC='${LOC_INC}'
 
 SRC= src
-SRCMAKE= $(MAKE) -C ${SRC} -j ${NPRC}
+SRCMAKE= ${MAKE} -C ${SRC} -j ${NPRC}
 
 # default rules, fallback dynamic linking
 #
 all:
-	@$(MAKE) sts-static || { rm -f sts; $(MAKE) fallback; }
+	@${MAKE} sts-static || { rm -f sts; ${MAKE} fallback; }
 
 fallback:
 	@echo
@@ -64,10 +64,10 @@ fallback:
 	@echo "WARNING: static linking unavailable, dynamic as fallback"
 	@echo "========================================================"
 	@echo
-	@$(MAKE) sts
+	@${MAKE} sts
 
 sts-static:
-	$(MAKE) EXTRA_CFLAGS="-static" EXTRA_LDFLAGS="-static" sts
+	${MAKE} EXTRA_CFLAGS="-static" EXTRA_LDFLAGS="-static" sts
 	ln -sf sts sts-static
 	file $@
 
@@ -76,75 +76,84 @@ sts-static:
 debug_make:
 	@echo DEBUG: top level makefile debug:
 	@echo
+	@echo DEBUG: SHELL: ${SHELL}
+	@echo DEBUG: MAKE: ${MAKE}
+	@echo DEBUG: NPRC: ${NPRC}
 	@echo DEBUG: homebrew_fftw: ${homebrew_fftw}
-	@echo DEBUG: LIBS: ${LIBS}
-	@echo DEBUG: LOC_INC: ${LOC_INC}
 	@echo DEBUG: PASSDOWN_VARS: ${PASSDOWN_VARS}
+	@echo DEBUG: EXTRA_CFLAGS: ${EXTRA_CFLAGS}
+	@echo DEBUG: EXTRA_LDLAGS: ${EXTRA_LDLAGS}
+	@echo DEBUG: LEGACY_LIBS: ${LEGACY_LIBS}
+	@echo DEBUG: LIBS: ${LIBS}
+	@echo DEBUG: OPT: ${OPT}
+	@echo DEBUG: LOC_INC: ${LOC_INC}
+	@echo DEBUG: CFLAGS: ${CFLAGS}
+	@echo DEBUG: SRCMAKE: ${SRCMAKE}
 	@echo
 	@echo DEBUG: calling lower level makefile debug:
 	@echo
-	$(SRCMAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 	@echo
 	@echo DEBUG: end of top level makefile debug
 
 legacy:
-	$(SRCMAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
 sts:
-	$(SRCMAKE) ../sts ${PASSDOWN_VARS}
+	${SRCMAKE} ../sts ${PASSDOWN_VARS}
 	file $@
 
 sts_legacy_fft: ${SRC}/sts_legacy_fft
-	$(SRCMAKE) ../sts_legacy_fft ${PASSDOWN_VARS}
+	${SRCMAKE} ../sts_legacy_fft ${PASSDOWN_VARS}
 	file $@
 
 ${SRC}/sts:
-	$(SRCMAKE) all ${PASSDOWN_VARS}
+	${SRCMAKE} all ${PASSDOWN_VARS}
 
 ${SRC}/sts_legacy_fft:
-	$(SRCMAKE) sts_legacy_fft ${PASSDOWN_VARS}
+	${SRCMAKE} sts_legacy_fft ${PASSDOWN_VARS}
 
 # utility rules
 #
 clean:
-	$(SRCMAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 	rm -f sts sts-static sts_legacy_fft
 
 clobber:
-	$(SRCMAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
 tags:
-	$(SRCMAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
 ctags:
-	$(SRCMAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
 picky:
-	$(SRCMAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
 indent:
-	$(SRCMAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
 valgrind:
-	$(SRCMAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
 valgrindeach:
-	$(SRCMAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
 minivalgrind:
-	$(SRCMAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
 osxtest:
-	$(SRCMAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
 mimiosxtest:
-	$(SRCMAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
 rebuild:
-	$(SRCMAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
 depend:
-	$(SRCMAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
 install: all
-	$(SRCMAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}

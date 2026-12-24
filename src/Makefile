@@ -51,9 +51,9 @@ DIFF= diff
 # how to compile
 #
 LEGACY_LIBS= -lm -pthread
-LIBS= -L/usr/local/lib -lfftw3 $(LEGACY_LIB) $(EXTRA_LDLAGS)
-OPT= -O3 -s -g0 -fPIC -Wno-unused-command-line-argument $(EXTRA_CFLAGS)
-# LIBS= -L/usr/local/lib -lfftw3 $(LEGACY_LIB) -fsanitize=address,undefined
+LIBS= -L/usr/local/lib -lfftw3 ${LEGACY_LIB} ${EXTRA_LDLAGS}
+OPT= -O3 -s -g0 -fPIC -Wno-unused-command-line-argument ${EXTRA_CFLAGS}
+# LIBS= -L/usr/local/lib -lfftw3 ${LEGACY_LIB} -fsanitize=address,undefined
 # DEBUG= -O1 -g3 -fsanitize=address,undefined -fno-omit-frame-pointer
 LOC_INC= -I /usr/include -I /usr/global/include -I /usr/local/include
 #CFLAGS= -std=c99 -D_ISOC99_SOURCE -Wall -Werror -pedantic -DDEBUG_LINT ${LOC_INC} ${OPT} ${DEBUG}
@@ -137,10 +137,18 @@ all: ${TARGETS} ${TOOLS_SRC}
 debug_make:
 	@echo DEBUG: now running in src makefile debug:
 	@echo
-	@echo DEBUG: LIBS: ${LIBS}
+	@echo DEBUG: SHELL: ${SHELL}
+	@echo DEBUG: MAKE: ${MAKE}
+	@echo DEBUG: NPRC: ${NPRC}
 	@echo DEBUG: homebrew_fftw: ${homebrew_fftw}
-	@echo DEBUG: LOC_INC: ${LOC_INC}
 	@echo DEBUG: PASSDOWN_VARS: ${PASSDOWN_VARS}
+	@echo DEBUG: EXTRA_CFLAGS: ${EXTRA_CFLAGS}
+	@echo DEBUG: EXTRA_LDLAGS: ${EXTRA_LDLAGS}
+	@echo DEBUG: LEGACY_LIBS: ${LEGACY_LIBS}
+	@echo DEBUG: LIBS: ${LIBS}
+	@echo DEBUG: OPT: ${OPT}
+	@echo DEBUG: LOC_INC: ${LOC_INC}
+	@echo DEBUG: CFLAGS: ${CFLAGS}
 	@echo
 	@echo DEBUG: end of src makefile debug
 
