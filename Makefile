@@ -56,6 +56,11 @@ SRCMAKE= $(MAKE) -C ${SRC} -j ${NPRC}
 #
 all: sts
 
+sts-static:
+	$(MAKE) EXTRA_CFLAGS="-static" EXTRA_LDFLAGS="-static" sts
+	ln -sf sts sts-static
+	file $@
+
 # debug_make allows you to deterlime how HomeBrew (or lack) impacts compilation
 #
 debug_make:
@@ -77,9 +82,11 @@ legacy:
 
 sts:
 	$(SRCMAKE) ../sts ${PASSDOWN_VARS}
+	file $@
 
 sts_legacy_fft: ${SRC}/sts_legacy_fft
 	$(SRCMAKE) ../sts_legacy_fft ${PASSDOWN_VARS}
+	file $@
 
 ${SRC}/sts:
 	$(SRCMAKE) all ${PASSDOWN_VARS}
@@ -91,7 +98,7 @@ ${SRC}/sts_legacy_fft:
 #
 clean:
 	$(SRCMAKE) $@ ${PASSDOWN_VARS}
-	rm -f sts sts_legacy_fft
+	rm -f sts sts-static sts_legacy_fft
 
 clobber:
 	$(SRCMAKE) $@ ${PASSDOWN_VARS}
