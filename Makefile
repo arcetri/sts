@@ -53,9 +53,18 @@ PASSDOWN_VARS= LIBS='${LIBS}' homebrew_fftw='${homebrew_fftw}' LOC_INC='${LOC_IN
 SRC= src
 SRCMAKE= $(MAKE) -C ${SRC} -j ${NPRC}
 
-# default rules
+# default rules, fallback dynamic linking
 #
-all: sts
+all:
+	@$(MAKE) sts-static || { rm -f sts; $(MAKE) fallback; }
+
+fallback:
+	@echo
+	@echo "========================================================"
+	@echo "WARNING: static linking unavailable, dynamic as fallback"
+	@echo "========================================================"
+	@echo
+	@$(MAKE) sts
 
 sts-static:
 	$(MAKE) EXTRA_CFLAGS="-static" EXTRA_LDFLAGS="-static" sts
