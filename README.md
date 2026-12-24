@@ -10,6 +10,85 @@ Changes (above) have been upstreamed by three pull requests [15](https://github.
 
 The pre-built static linked ELF64 binary can be downloaded from Releases.
 
+```
+usage:   sts [-v level] [-A] [-t test1[,test2]..]
+             [-P num=value[,num=value]..] [-i iterations] [-I reportCycle] [-O]
+             [-w workDir] [-c] [-s] [-F format] [-j jobnum] [-S bitcount]
+             [-m mode] [-T numOfThreads] [-d pvaluesdir] [-h] [randdata]
+
+    -v  debuglevel     debug level (def: 0 -> no debug messages)
+    -A                 ask a human what to do, use obsolete interactive mode (def: batch mode)
+                       As batch mode is now default, the old -b flag was removed.
+    -t test1[,test2].. tests to invoke, 0-15 (def: 0 -> run all tests)
+
+        0: Run all tests (1-15)
+        1: Frequency                        2: Block Frequency
+        3: Cumulative Sums                  4: Runs
+        5: Longest Run of Ones              6: Rank
+        7: Discrete Fourier Transform       8: Nonperiodic Template Matchings
+        9: Overlapping Template Matchings  10: Universal Statistical
+       11: Approximate Entropy             12: Random Excursions
+       13: Random Excursions Variant       14: Serial
+       15: Linear Complexity
+
+    -P num=value[,num=value]..     change parameter num to value (def: keep defaults)
+
+       1: Block Frequency Test - block length(M):              16384
+       2: NonOverlapping Template Test - block length(m):      9
+       3: Overlapping Template Test - block length(m):         9
+       4: Approximate Entropy Test - block length(m):          10
+       5: Serial Test - block length(m):                       16
+       6: Linear Complexity Test - block length(M):            500
+       7: Number of bitcount runs (same as -i iterations):     1
+       8: Uniformity bins:                                     sqrt(iterations) or 10 (if -O)
+       9: Bits to process per iteration (same as -S bitcount): 1048576 (== 1024*1024)
+      10: Uniformity Cutoff Level:                             0.0001
+      11: Alpha Confidence Level:                              0.01
+      Warning: Change the above parameters only if you really know what you are doing!
+
+    -i iterations      number of iterations (number of bitstreams) to test (if no -A, def: 1) 
+                       (same as -P 7=iterations)
+
+    -I reportCycle     report after completion of reportCycle iterations (def: 0: do not report)
+    -O                 try to mimic output format of legacy code (def: don't be output compatible)
+
+    -w workDir         write experiment results under workDir (def: .)
+    -c                 don't create any directories needed for creating files (def: do create)
+    -s                 create result.txt, data*.txt, and stats.txt (def: don't create)
+    -F format          randdata format: 'r': raw binary, 'a': ASCII '0'/'1' chars (def: 'r')
+    -S bitcount        Number of bits to process in a single iteration (def: 1048576 == 1024*1024)
+                       (same as -P 9=bitcount)
+    -j jobnum          seek into randdata, jobnum * bitcount * iterations bits (def: 0)
+                       Seeking is disabled if randdata is - and data for all jobs is read
+                       from beginning of standard input.
+
+    -m mode            b --> test pseudo-random data from from randdata (default mode)
+                       i --> test the given data, but not assess it, and instead save
+                             the p-values in a binary filename of the form:
+                                 workDir/sts.__jobnum__.__iterations__.__bitcount__.pvalue
+                       a --> collect the p-values from the binary files specified
+                             from '-d pvaluesdir' and assess them
+
+    -T numOfThreads    custom number of threads for this run (default: takes the number of cores
+                       of the CPU)
+
+    -d pvaluesdir      path to the folder with the binary files with previously computed p-values
+                       (requires mode -m a). This will assess p-values found files of the form:
+                           pvaluesdir/sts.__jobnum__.__iterations__.__bitcount__.pvalues
+                       where __bitcount__ is a specified bitcount value. The __iterations__ field
+                       is the number of iterations that the given file holds. The __jobnum__ field
+                       is the job number and is ignored. All other files and directories under
+                       pvaluesdir are ignored.
+
+    -h                 print this message and exit
+
+    randdata           path to the input file to test (required for -m b and -m i, optional
+                       for -A and -m a). If randdata is -, data is read from the beginning
+                       standard input. No seek for -j jobnum is performed.
+
+Version: 3.3.0
+```
+
 ---
 
 ### TL;DR
