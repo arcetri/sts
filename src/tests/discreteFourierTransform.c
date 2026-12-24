@@ -8,6 +8,7 @@
  *      Landon Curt Noll
  *      Tom Gilgan
  *      Riccardo Paccagnella
+ *      Roberto A. Foglietta
  *
  * See the README.md and the initial comment in sts.c for more information.
  *
@@ -323,13 +324,21 @@ DiscreteFourierTransform_iterate(struct thread_state *thread_state)
 	/*
 	 * Step 1: initialize X for this iteration
 	 */
-	for (i = 0; i < n; i++) {
-		if ((int) state->epsilon[thread_state->thread_id][i] == 1) {
-			X[i] = 1;
-		} else if ((int) state->epsilon[thread_state->thread_id][i] == 0) {
-			X[i] = -1;
-		} else {
-			err(41, __func__, "found a bit different than 1 or 0 in the sequence");
+	if (state->walk_summary != NULL &&
+	    state->walk_summary[thread_state->thread_id].invalid == 0) {
+		/* Binary input is known: this simple conversion is vectorizable. */
+		for (i = 0; i < n; i++)
+			X[i] = (double) state->epsilon[thread_state->thread_id][i] * 2.0 - 1.0;
+	} else {
+		/* Preserve the original validation and error behavior for other bytes. */
+		for (i = 0; i < n; i++) {
+			if ((int) state->epsilon[thread_state->thread_id][i] == 1) {
+				X[i] = 1;
+			} else if ((int) state->epsilon[thread_state->thread_id][i] == 0) {
+				X[i] = -1;
+			} else {
+				err(41, __func__, "found a bit different than 1 or 0 in the sequence");
+			}
 		}
 	}
 
@@ -347,7 +356,7 @@ DiscreteFourierTransform_iterate(struct thread_state *thread_state)
 	 * As a consequence, the values of X will be replaces with frequencies.
 	 *
 	 * After the function returns, X will look like (saying that values followed by I are the imaginary parts):
-	 * 	[a, b, bI, c, cI, ..., l, lI] when n is odd
+	 *	[a, b, bI, c, cI, ..., l, lI] when n is odd
 	 *	[a, b, bI, c, cI, ..., l, lI, m] when n is even
 	 */
 	__ogg_fdrffti(n, wsave, ifac);

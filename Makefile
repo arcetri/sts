@@ -6,7 +6,8 @@
 #
 # 	Landon Curt Noll
 # 	Tom Gilgan
-#	Riccardo Paccagnella
+# 	Riccardo Paccagnella
+# 	Roberto A. Foglietta
 #
 # See the README.md and the initial comment in sts.c for more information.
 #
@@ -25,6 +26,7 @@
 
 SHELL= bash
 MAKE= make
+NPRC= $(shell nproc)
 
 # HomeBrew on macOS overrides (or lack of override is not found)
 #
@@ -37,10 +39,10 @@ homebrew_fftw=
 endif
 
 ifeq ($(homebrew_fftw),)
-LIBS= -lm -L/usr/local/lib -lfftw3 -pthread
+LIBS= -L/usr/local/lib -lfftw3 -pthread -lm
 LOC_INC= -I /usr/include -I /usr/global/include -I /usr/local/include
 else
-LIBS= -lm -L${homebrew_fftw}/lib -lfftw3 -pthread
+LIBS= -L${homebrew_fftw}/lib -lfftw3 -pthread -lm
 LOC_INC= -I /usr/include -I ${homebrew_fftw}/include
 endif
 
@@ -49,82 +51,110 @@ endif
 PASSDOWN_VARS= LIBS='${LIBS}' homebrew_fftw='${homebrew_fftw}' LOC_INC='${LOC_INC}'
 
 SRC= src
+SRCMAKE= ${MAKE} -C ${SRC} -j ${NPRC}
 
-# default rules
+.PHONY: all fallback sts-static
+
+# default rules, fallback dynamic linking
 #
-all: sts
+all:
+	@${MAKE} sts-static || { rm -f sts sts-static; ${MAKE} fallback; }
+
+fallback:
+	@echo
+	@echo "========================================================"
+	@echo "WARNING: static linking unavailable, dynamic as fallback"
+	@echo "========================================================"
+	@echo
+	@${MAKE} sts
+
+sts-static:
+	${MAKE} EXTRA_CFLAGS="-static" EXTRA_LDFLAGS="-static" sts
+	ln -sf sts sts-static
+	file $@
 
 # debug_make allows you to deterlime how HomeBrew (or lack) impacts compilation
 #
 debug_make:
 	@echo DEBUG: top level makefile debug:
 	@echo
+	@echo DEBUG: SHELL: ${SHELL}
+	@echo DEBUG: MAKE: ${MAKE}
+	@echo DEBUG: NPRC: ${NPRC}
 	@echo DEBUG: homebrew_fftw: ${homebrew_fftw}
-	@echo DEBUG: LIBS: ${LIBS}
-	@echo DEBUG: LOC_INC: ${LOC_INC}
 	@echo DEBUG: PASSDOWN_VARS: ${PASSDOWN_VARS}
+	@echo DEBUG: EXTRA_CFLAGS: ${EXTRA_CFLAGS}
+	@echo DEBUG: EXTRA_LDLAGS: ${EXTRA_LDLAGS}
+	@echo DEBUG: LEGACY_LIBS: ${LEGACY_LIBS}
+	@echo DEBUG: LIBS: ${LIBS}
+	@echo DEBUG: OPT: ${OPT}
+	@echo DEBUG: LOC_INC: ${LOC_INC}
+	@echo DEBUG: CFLAGS: ${CFLAGS}
+	@echo DEBUG: SRCMAKE: ${SRCMAKE}
 	@echo
 	@echo DEBUG: calling lower level makefile debug:
 	@echo
-	cd ${SRC}; $(MAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 	@echo
 	@echo DEBUG: end of top level makefile debug
 
 legacy:
-	cd ${SRC}; $(MAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
-sts: ${SRC}/sts
-	cd ${SRC}; $(MAKE) ../sts ${PASSDOWN_VARS}
+sts:
+	${SRCMAKE} ../sts ${PASSDOWN_VARS}
+	file $@
 
 sts_legacy_fft: ${SRC}/sts_legacy_fft
-	cd ${SRC}; $(MAKE) ../sts_legacy_fft ${PASSDOWN_VARS}
+	${SRCMAKE} ../sts_legacy_fft ${PASSDOWN_VARS}
+	file $@
 
 ${SRC}/sts:
-	cd ${SRC}; $(MAKE) all ${PASSDOWN_VARS}
+	${SRCMAKE} all ${PASSDOWN_VARS}
 
 ${SRC}/sts_legacy_fft:
-	cd ${SRC}; $(MAKE) sts_legacy_fft ${PASSDOWN_VARS}
+	${SRCMAKE} sts_legacy_fft ${PASSDOWN_VARS}
 
 # utility rules
 #
 clean:
-	cd ${SRC}; $(MAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
-clobber:
-	cd ${SRC}; $(MAKE) $@ ${PASSDOWN_VARS}
+clobber: clean
+	rm -f sts sts-static sts_legacy_fft
 
 tags:
-	cd ${SRC}; $(MAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
 ctags:
-	cd ${SRC}; $(MAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
 picky:
-	cd ${SRC}; $(MAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
 indent:
-	cd ${SRC}; $(MAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
 valgrind:
-	cd ${SRC}; $(MAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
 valgrindeach:
-	cd ${SRC}; $(MAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
 minivalgrind:
-	cd ${SRC}; $(MAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
 osxtest:
-	cd ${SRC}; $(MAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
 mimiosxtest:
-	cd ${SRC}; $(MAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
 rebuild:
-	cd ${SRC}; $(MAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
 depend:
-	cd ${SRC}; $(MAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}
 
 install: all
-	cd ${SRC}; $(MAKE) $@ ${PASSDOWN_VARS}
+	${SRCMAKE} $@ ${PASSDOWN_VARS}

@@ -7,6 +7,7 @@
  *      Landon Curt Noll
  *      Tom Gilgan
  *      Riccardo Paccagnella
+ *      Roberto A. Foglietta
  *
  * See the README.md and the initial comment in sts.c for more information.
  *
@@ -284,8 +285,12 @@ static struct state const defaultstate = {
 	NULL,
 	NULL,
 
-	// legacy_output
+	// legacy_output and appended packed-stream fields
 	false,
+	NULL,	// epsilon_words
+	NULL,	// epsilon_ones
+	NULL,	// walk_summary
+	NULL,	// universal_logdist
 /* *INDENT-ON* */
 };
 
@@ -317,17 +322,17 @@ static const char * const usage =
 "\n"
 "    -P num=value[,num=value]..     change parameter num to value (def: keep defaults)\n"
 "\n"
-"       1: Block Frequency Test - block length(M):		16384\n"
-"       2: NonOverlapping Template Test - block length(m):	9\n"
-"       3: Overlapping Template Test - block length(m):		9\n"
-"       4: Approximate Entropy Test - block length(m):		10\n"
-"       5: Serial Test - block length(m):			16\n"
-"       6: Linear Complexity Test - block length(M):		500\n"
-"       7: Number of bitcount runs (same as -i iterations):	1\n"
-"       8: Uniformity bins:                         		sqrt(iterations) or 10 (if -O)\n"
-"       9: Bits to process per iteration (same as -S bitcount):	1048576 (== 1024*1024)\n"
-"      10: Uniformity Cutoff Level:				0.0001\n"
-"      11: Alpha Confidence Level:				0.01\n"
+"       1: Block Frequency Test - block length(M):              16384\n"
+"       2: NonOverlapping Template Test - block length(m):      9\n"
+"       3: Overlapping Template Test - block length(m):         9\n"
+"       4: Approximate Entropy Test - block length(m):          10\n"
+"       5: Serial Test - block length(m):                       16\n"
+"       6: Linear Complexity Test - block length(M):            500\n"
+"       7: Number of bitcount runs (same as -i iterations):     1\n"
+"       8: Uniformity bins:                                     sqrt(iterations) or 10 (if -O)\n"
+"       9: Bits to process per iteration (same as -S bitcount): 1048576 (== 1024*1024)\n"
+"      10: Uniformity Cutoff Level:                             0.0001\n"
+"      11: Alpha Confidence Level:                              0.01\n"
 "      Warning: Change the above parameters only if you really know what you are doing!\n";
 static const char * const usage2 =
 "\n"
@@ -453,8 +458,8 @@ parse_args(struct state *state, int argc, char **argv)
 			for (phrase = strtok_r(optarg, ",", &brkt); phrase != NULL; phrase = strtok_r(NULL, ",", &brkt)) {
 
 				/*
-			 	 * Determine test number
-			 	 */
+				 * Determine test number
+				 */
 				testnum = str2longint(&success, phrase);
 				if (success == false) {
 					usage_errp(1, __func__,

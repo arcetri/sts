@@ -221,9 +221,9 @@
  *          or that were not freed.  We used memory allocation checking tools and cleaned up
  *          cases where memory leaks were found.
  *
- * 	22) Improve the program output
+ *	22) Improve the program output
  *
- * 	    The output of the original test code in files such as finalAnalysisReport.txt was not
+ *	    The output of the original test code in files such as finalAnalysisReport.txt was not
  *          very clear nor were some of the lines printed in various stats.txt files.  When the -O
  *          flag is NOT given we replaced that with an easier way to understand test results.
  *
@@ -248,7 +248,7 @@
  *          Test constant precision that were improved in the code is reflected in SP800-22Rev1a-improved.
  *          In some cases, bugs, typos or misleading were fixed. Language about the new command line was added.
  *
-  *     26) Move the generators from the sts code into a separate tool
+ *      26) Move the generators from the sts code into a separate tool
  *
  *          The generators -g 1 through -g 9 have been removed from the main sts code base and moved
  *          into a tool that performs the equivalent of -g [1-9] -m w where the output is
@@ -305,7 +305,7 @@
 
 
 // STS version
-const char *const version = "3.2.9";
+const char *const version = "3.3.0";
 
 // Program name
 char *program = "sts";

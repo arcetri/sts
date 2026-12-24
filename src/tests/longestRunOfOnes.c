@@ -8,6 +8,7 @@
  *      Landon Curt Noll
  *      Tom Gilgan
  *      Riccardo Paccagnella
+ *      Roberto A. Foglietta
  *
  * See the README.md and the initial comment in sts.c for more information.
  *
@@ -37,6 +38,7 @@
 #include "../utils/cephes.h"
 #include "../utils/utilities.h"
 #include "../utils/debug.h"
+#include "../utils/packed.h"
 
 
 /*
@@ -149,13 +151,13 @@ static const struct runs_table runs_table[] = {
 
 	/*
 	 * NOTE: The K = 3, M = 8 case where the max_class was 4
-	 * 	 has been extended so that max_class - min_class
+	 *	 has been extended so that max_class - min_class
 	 *       is CLASS_COUNT_LONGEST_RUN (6).
 	 */
 	{
-	 MIN_LENGTH_LONGESTRUN, 	// min_n
-	 8, 				// M
-	 1, 				// min_class
+	 MIN_LENGTH_LONGESTRUN,		// min_n
+	 8,				// M
+	 1,				// min_class
 	 7,				// max_class
 
 	 {
@@ -171,7 +173,7 @@ static const struct runs_table runs_table[] = {
 
 	/*
 	 * NOTE: The K = 6, M = 128 case where the max_class was 9
-	 * 	 has been extended so that max_class - min_class
+	 *	 has been extended so that max_class - min_class
 	 *       is CLASS_COUNT_LONGEST_RUN (6).
 	 */
 	{
@@ -192,7 +194,7 @@ static const struct runs_table runs_table[] = {
 	 },
 
 	{
-	 750000, 			// min_n
+	 750000,			// min_n
 	 10000,				// M
 	 10,				// min_class
 	 16,				// max_class
@@ -319,6 +321,7 @@ LongestRunOfOnes_iterate(struct thread_state *thread_state)
 	long int run;		// Counter used to find longest run of ones
 	long int i;
 	long int j;
+	bool packed_run;
 
 	/*
 	 * Check preconditions (firewall)
@@ -345,6 +348,10 @@ LongestRunOfOnes_iterate(struct thread_state *thread_state)
 	 * Collect parameters from state
 	 */
 	n = state->tp.n;
+	packed_run = state->epsilon_words != NULL &&
+		state->epsilon_words[thread_state->thread_id] != NULL &&
+		state->walk_summary != NULL &&
+		state->walk_summary[thread_state->thread_id].invalid == 0;
 
 	/*
 	 * Find the appropriate runs_table entry that first satisfies the min_n requirement
@@ -381,19 +388,22 @@ LongestRunOfOnes_iterate(struct thread_state *thread_state)
 		/*
 		 * Step 2a: determine maximum 1-bit run length for this block
 		 */
-		v_obs = 0;
-		run = 0;
-		for (j = 0; j < stat.M; j++) {
-			if (state->epsilon[thread_state->thread_id][(i * stat.M) + j] == 1) {
-				run++;
-				if (run > v_obs) {
-					v_obs = run;
+		if (packed_run) {
+			v_obs = sts_packed_longest_run(state->epsilon_words[thread_state->thread_id],
+						       i * stat.M, stat.M);
+		} else {
+			v_obs = 0;
+			run = 0;
+			for (j = 0; j < stat.M; j++) {
+				if (state->epsilon[thread_state->thread_id][(i * stat.M) + j] == 1) {
+					run++;
+					if (run > v_obs)
+						v_obs = run;
+				} else {
+					run = 0;
 				}
-			} else {
-				run = 0;
 			}
 		}
-
 		/*
 		 * Step 2b: count the class based on the current run length
 		 */

@@ -8,6 +8,7 @@
  *      Landon Curt Noll
  *      Tom Gilgan
  *      Riccardo Paccagnella
+ *      Roberto A. Foglietta
  *
  * See the README.md and the initial comment in sts.c for more information.
  *
@@ -39,6 +40,7 @@
 #include "../utils/matrix.h"
 #include "../utils/utilities.h"
 #include "../utils/debug.h"
+#include "../utils/packed.h"
 
 
 /*
@@ -303,14 +305,19 @@ Rank_iterate(struct thread_state *thread_state)
 	for (k = 0; k < matrix_count; k++) {
 
 		/*
-	 	 * Step 1b: copy bits of each block into a NUMBER_OF_ROWS_RANK * NUMBER_OF_COLS_RANK matrix
-	 	 */
-		def_matrix(thread_state, NUMBER_OF_ROWS_RANK, NUMBER_OF_COLS_RANK, matrix, k);
-
-		/*
-	 	 * Step 2: determine the binary rank of each matrix
-	 	 */
-		R = computeRank(NUMBER_OF_ROWS_RANK, NUMBER_OF_COLS_RANK, matrix);
+		 * Step 1b: copy bits of each block into a NUMBER_OF_ROWS_RANK * NUMBER_OF_COLS_RANK matrix
+		 */
+		/* The packed path is equivalent for binary input.  Preserve the
+		 * original validation/error path for non-binary input bytes. */
+		if (state->walk_summary[thread_state->thread_id].invalid == 0) {
+			long int first = k * (long int) NUMBER_OF_ROWS_RANK * NUMBER_OF_COLS_RANK;
+			R = sts_packed_rank32(state->epsilon_words[thread_state->thread_id], first);
+			if (R < 0)
+				err(171, __func__, "packed rank kernel rejected matrix offset %ld", first);
+		} else {
+			def_matrix(thread_state, NUMBER_OF_ROWS_RANK, NUMBER_OF_COLS_RANK, matrix, k);
+			R = computeRank(NUMBER_OF_ROWS_RANK, NUMBER_OF_COLS_RANK, matrix);
+		}
 
 		/*
 		 * Step 3a: count the number of matrices with rank = (full rank) and rank = (full rank - 1)
@@ -798,7 +805,7 @@ Rank_print(struct state *state)
  * Rank_metric_print - print uniformity and proportional information for a tallied count
  *
  * given:
- *      state           	// run state to test under
+ *      state			// run state to test under
  *      sampleCount             // number of bitstreams in which we counted p_values
  *      toolow                  // p_values that were below alpha
  *      freqPerBin              // uniformity frequency bins

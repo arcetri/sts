@@ -304,7 +304,7 @@ BlockFrequency_iterate(struct thread_state *thread_state)
 		pi = (double) blockSum / (double) M;
 
 		/*
-        	 * Step 3a: prepare values required for computing the test statistic
+		 * Step 3a: prepare values required for computing the test statistic
 		 */
 		v = pi - 0.5;
 		sum += v * v;
