@@ -4,12 +4,11 @@
 >
 > The `uchaosys` integrates the **24x** [speedup](speedup/) (raw estimation) based on the same principle already applied to the [nist-sts](https://github.com/robang74/nist-sts/blob/uchaosys/speed-up-assess.md) project by [AndreiBalan-dev](https://github.com/AndreiBalan-dev/NIST-Statistical-Test-Suite/tree/speed-up-assess). This optimization packs bitstreams into 64-bit words and reuses shared per-stream summaries, histograms, and bitwise/word-level operations with `-O3` compilation while keeping the original floating-point evaluation order to produce byte-identical outputs on valid inputs. Finally, the static linking has been chosen as default to increase the suite portability.
 
-> [!WARNING]
->
-> Despite the first tests indicating identical outputs, the speedup refactoring isn't widely tested. Therefore, until confirmed equivalent also for certifications, use the speedup version as a shortcut for preliminary tests, only.
+Changes (above) have been upstreamed by three pull requests [15](https://github.com/arcetri/sts/pull/15), [16](https://github.com/arcetri/sts/pull/16) and [17](https://github.com/arcetri/sts/pull/17) 
 
-- [master](https://github.com/robang74/nist-sts-ng/tree/master) is the original branch from which this project has forked.
-- [uchaosys](https://github.com/robang74/nist-sts-ng/tree/uchaosys) is the default branch, while others are only for development.
+- [github.com/robang74/nist-sts-ng/releases](https://github.com/robang74/nist-sts-ng/releases)
+
+The pre-built static linked ELF64 binary can be downloaded from Releases.
 
 ---
 
