@@ -19,6 +19,16 @@ a5d5745892d17f58deb9902a500611e66d1801ac15dad3cabd4f71565d392dbe  sts-static-amd
 
 In particular, the *after-the-merge* **STS 3.3.0** from build commit [72211e0](https://github.com/robang74/nist-sts-ng/releases/tag/72211e0) as signed above.
 
+Which also includes the user-friendly auto-tuning of arguments based on file size, for example:
+
+```console
+dd if=/dev/random bs=1M of=dt.bin count=16
+chmod +x sts-static-amd64-3.3.0
+./sts-static-amd64-3.3.0 dt.bin
+```
+
+Otherwise, for a user-defined analysis `-h` option provides the full help about arguments:
+
 ```
 usage:   sts [-v level] [-A] [-t test1[,test2]..]
              [-P num=value[,num=value]..] [-i iterations] [-I reportCycle] [-O]
@@ -314,6 +324,8 @@ The STS version 3 comes with three folders:
 
 Our major improvement starts from source code of the [original source code of version 2.1.2][site] and consists in several bug fixes, code improvements and added documentation. Here are some of our improvements of the 3rd version:
 
+- Integrated the elebaration __speed-up__ based on Andrei Bailan's approach 
+- Added the user-friendly analysis parameters __auto-tuning__ based on the file size 
 - Added an option to run tests in __batch mode__ (executed without human intervention)
 - Added __multi-threading__, to speed up the processing when multiple cores are available
 - Added __distributed run__ modes, which allow to run STS in multiple hosts and later collect assess the results.
@@ -400,8 +412,9 @@ Refer to the `genall` script in the tools directory for information on how we ge
 The people who have so far contributed to this major improvement of the NIST STS are:
 
 - Landon Curt Noll ([lcn2](https://github.com/lcn2))
-- Riccardo Paccagnella ([ricpacca](https://github.com/ricpacca))
 - Tom Gilgan ([tgilgs](https://github.com/tgilgs))
+- Riccardo Paccagnella ([ricpacca](https://github.com/ricpacca))
+- Roberto A. Foglietta ([robang74](https://github.com/robang74))
 
 By no means we believe we have fixed every last bug in this code. Moreover we do not doubt that we have introduced new bugs during our transformation. For any such new bugs, we apologize and welcome contributions that fix either old bugs or our newly introduced ones. Improvements to the documentation are also a very appreciated contribution.
 
