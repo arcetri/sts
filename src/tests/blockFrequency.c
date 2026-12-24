@@ -34,7 +34,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include <errno.h>
-#include "../utils/packed.h"
 #include "../utils/externs.h"
 #include "../utils/cephes.h"
 #include "../utils/utilities.h"
@@ -82,6 +81,38 @@ BlockFrequency_init(struct state *state)
 	long int n;		// Length of a single bit stream
 	long int N;		// Number of independent M-bit blocks the bit stream is partitioned into
 
+/*
+ *******************************************************************************
+ *
+ * RAF: the nist-sts-ng suffers from a short coming about -P 1= !auto-tuning
+ *
+ *******************************************************************************
+
+    roberto@x280[1]:~/robang74/nist-sts-ng$
+    time ./sts -I 128 -i $[16*1024] -S $[16*1024*1024] -P 1=16384 \
+        -t 2 -T 8 -O -w t/0 ~/robang74/uchaosys/kdev/data.bin
+
+    Warning: BlockFrequency_init: disabling test BlockFrequency[2]:
+        requires block length(M): 16384 > 0.010000 * n, and here n = 16777216
+
+    roberto@x280[1]:~/robang74/nist-sts-ng$
+    time ./sts -I 128 -i $[16*1024] -S $[16*1024*1024] -P 1=$[16*16*1024] \
+        -t 2 -T 8 -O -w t/0 ~/robang74/uchaosys/kdev/data.bin
+
+ *******************************************************************************
+ *
+ * It drops the test when it would instead present a warning and recalculate
+ * the block size in terms of the 1/2 of the -S' value as suggested by NIST.
+ * Choosing M = n/2 would also satisfy the NIST conditions, producing
+ * two blocks, but it is unnecessarily restrictive. The minimum compliant
+ * value retains 99 blocks and more of the test' statistical resolution.
+ * (crf.: SP 800-22 Rev. 1a, section 2.2.7)
+ *
+ *******************************************************************************
+ */
+  long int min_M;
+  long int requested_M;
+
 	/*
 	 * Check preconditions (firewall)
 	 */
@@ -103,19 +134,61 @@ BlockFrequency_init(struct state *state)
 	 */
 	M = state->tp.blockFrequencyBlockLength;
 	n = state->tp.n;
+
+	if (n < MIN_LENGTH_BLOCK_FREQUENCY) {
+		warn(__func__, "disabling test %s[%d]: requires bitcount(n): %ld >= %d",
+			state->testNames[test_num], test_num, n, MIN_LENGTH_BLOCK_FREQUENCY);
+		state->testVector[test_num] = false;
+		return;
+	}
+
+	/*
+	 * NIST SP 800-22:
+	 *   M >= 20
+	 *   M > 0.01*n
+	 *   N = floor(n/M) < 100
+	 *
+	 * Since MAX_N_BLOCK_FREQUENCY is 100, the smallest integer
+	 * satisfying N < 100 is floor(n/100) + 1.
+	 */
+
+  /* RAF: power of two, to avoid discrete FFT artifacts
+   * while 1/2 is the best compromise RAM vs reliability
+   * read more in raf-discrete-dfft-artifacts-issue.md file.
+   */
+	requested_M = M;
+	min_M = ((n+1) >> 1) + 1;
+	if (min_M < MIN_M_BLOCK_FREQUENCY)
+		min_M = MIN_M_BLOCK_FREQUENCY;
+
+	/*
+	 * Adjust the requested block size to the valid range.
+	 */
+	if (M < min_M)
+		M = min_M;
+	if (M > n)
+		M = n;
 	N = n / M;
+
+	/*
+	 * Keep the effective parameter consistent across the test.
+	 */
+	if (M != requested_M) {
+		state->tp.blockFrequencyBlockLength = M;
+		warn(__func__, "adjusting block length(M) from %ld to %ld for bitcount(n): %ld (N=%ld)",
+		     requested_M, M, n, N);
+	}
 
 	/*
 	 * Disable test if conditions do not permit this test from being run
 	 */
-	if (n < MIN_LENGTH_BLOCK_FREQUENCY) {
-		warn(__func__, "disabling test %s[%d]: requires bitcount(n): %ld >= %d",
-		     state->testNames[test_num], test_num, n, MIN_LENGTH_BLOCK_FREQUENCY);
-		state->testVector[test_num] = false;
-		return;
-	} else if (M < MIN_M_BLOCK_FREQUENCY) {
-		warn(__func__, "disabling test %s[%d]: requires block length(M): %ld >= %d",
-		     state->testNames[test_num], test_num, M, MIN_M_BLOCK_FREQUENCY);
+	if (N >= MAX_N_BLOCK_FREQUENCY) {
+		/*
+		 * Defensive check: the adjustment above should guarantee to avoid this.
+		 */
+		warn(__func__,
+		     "disabling test %s[%d]: requires block count(N) < %d, and here N = %ld",
+		     state->testNames[test_num], test_num, MAX_N_BLOCK_FREQUENCY, N);
 		state->testVector[test_num] = false;
 		return;
 	} else if (M <= MIN_RATIO_M_OVER_n_BLOCK_FREQUENCY * n) {
@@ -183,6 +256,7 @@ BlockFrequency_iterate(struct thread_state *thread_state)
 	double pi;              // Proportion of ones in a block
 	double v;               // Value used in chi squared formula
 	long int i;
+	long int j;
 
 	/*
 	 * Check preconditions (firewall)
@@ -221,7 +295,12 @@ BlockFrequency_iterate(struct thread_state *thread_state)
 		/*
 		 * Step 2: determine the proportion of ones in each M-bit block
 		 */
-		blockSum = sts_packed_range_ones(state->epsilon_words[thread_state->thread_id], i * M, M);
+		blockSum = 0;
+		for (j = 0; j < M; j++) {
+			if (state->epsilon[thread_state->thread_id][j + i * M]) {
+				blockSum++;
+			}
+		}
 		pi = (double) blockSum / (double) M;
 
 		/*
