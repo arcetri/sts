@@ -6,7 +6,8 @@
 #
 # 	Landon Curt Noll
 # 	Tom Gilgan
-#	Riccardo Paccagnella
+# 	Riccardo Paccagnella
+# 	Roberto A. Foglietta
 #
 # See the README.md and the initial comment in sts.c for more information.
 #
