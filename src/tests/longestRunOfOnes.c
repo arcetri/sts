@@ -151,13 +151,13 @@ static const struct runs_table runs_table[] = {
 
 	/*
 	 * NOTE: The K = 3, M = 8 case where the max_class was 4
-	 * 	 has been extended so that max_class - min_class
+	 *	 has been extended so that max_class - min_class
 	 *       is CLASS_COUNT_LONGEST_RUN (6).
 	 */
 	{
-	 MIN_LENGTH_LONGESTRUN, 	// min_n
-	 8, 				// M
-	 1, 				// min_class
+	 MIN_LENGTH_LONGESTRUN,		// min_n
+	 8,				// M
+	 1,				// min_class
 	 7,				// max_class
 
 	 {
@@ -173,7 +173,7 @@ static const struct runs_table runs_table[] = {
 
 	/*
 	 * NOTE: The K = 6, M = 128 case where the max_class was 9
-	 * 	 has been extended so that max_class - min_class
+	 *	 has been extended so that max_class - min_class
 	 *       is CLASS_COUNT_LONGEST_RUN (6).
 	 */
 	{
@@ -194,7 +194,7 @@ static const struct runs_table runs_table[] = {
 	 },
 
 	{
-	 750000, 			// min_n
+	 750000,			// min_n
 	 10000,				// M
 	 10,				// min_class
 	 16,				// max_class

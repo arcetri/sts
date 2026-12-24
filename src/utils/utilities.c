@@ -1216,7 +1216,7 @@ fixParameters(struct state *state)
 		printf("    [%d] Length of a single bit stream:			%ld\n", PARAM_n, state->tp.n);
 		printf("    [%d] Uniformity Cutoff Level:			%f\n", PARAM_uniformity_level,
 		       state->tp.uniformity_level);
-		printf("    [%d] Alpha - confidence level:       		%f\n", PARAM_alpha, state->tp.alpha);
+		printf("    [%d] Alpha - confidence level:			%f\n", PARAM_alpha, state->tp.alpha);
 		putchar('\n');
 		printf("   Select Test (%d to continue): ", PARAM_continue);
 		fflush(stdout);
@@ -1790,7 +1790,7 @@ parseBitsBinaryInput(struct thread_state *thread_state)
 	long int num_1s;	// Count of 1 bits processed
 	long int bitsRead;	// Number of bits to read and process
 	bool done = false;	// true ==> we have converted enough data
-	int io_ret; 		// I/O return status
+	int io_ret;		// I/O return status
 	int input_fd = fileno(stdin); // explicit init, just in case
 	ssize_t nread;
 	size_t bytes_left;
@@ -2040,7 +2040,7 @@ void write_p_val_to_file(struct state *state)
 	 */
 	if (asprintf(&filename, "sts.%04ld.%ld.%ld.work",
 		state->jobnum, state->tp.numOfBitStreams, state->tp.n) < 0)
-	{ 
+	{
 		errp(232, __func__, "error in asprintf(&filename), jobnum: %ld", state->jobnum);
 	}
 	work_filepath = filePathName(state->workDir, filename);
@@ -2125,7 +2125,7 @@ void write_p_val_to_file(struct state *state)
 	 */
 	if( asprintf(&filename, "sts.%04ld.%ld.%ld.pvalues",
 		state->jobnum, state->tp.numOfBitStreams, state->tp.n) < 0)
-	{ 
+	{
 		errp(232, __func__, "error in asprintf(&filename), jobnum: %ld", state->jobnum);
 	}
 	final_filepath = filePathName(state->workDir, filename);

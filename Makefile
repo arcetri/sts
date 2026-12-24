@@ -119,10 +119,9 @@ ${SRC}/sts_legacy_fft:
 #
 clean:
 	${SRCMAKE} $@ ${PASSDOWN_VARS}
-	rm -f sts sts-static sts_legacy_fft
 
-clobber:
-	${SRCMAKE} $@ ${PASSDOWN_VARS}
+clobber: clean
+	rm -f sts sts-static sts_legacy_fft
 
 tags:
 	${SRCMAKE} $@ ${PASSDOWN_VARS}

@@ -5,6 +5,7 @@ experiments
 *.o
 sts
 sts_legacy_fft
+sts-static
 # ignore mkapertemplate compiled binary
 mkapertemplate
 # ignore generators compiled binary
@@ -39,5 +40,6 @@ finalAnalysisReport.txt
 freq.txt
 # internal files that will be removed soon
 *RMME*
+?
 # obsolte tools
 private-tools

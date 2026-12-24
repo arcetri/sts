@@ -317,7 +317,7 @@ LinearComplexity_iterate(struct thread_state *thread_state)
 
 			/*
 			 * NOTE: j is the N of the algorithm instructions
-			 * 	 M is the n of the algorithm instructions
+			 *	 M is the n of the algorithm instructions
 			 */
 			for (j = 0; j < M; j++) {
 
@@ -901,7 +901,7 @@ LinearComplexity_print(struct state *state)
  * LinearComplexity_metric_print - print uniformity and proportional information for a tallied count
  *
  * given:
- *      state           	// run state to test under
+ *      state			// run state to test under
  *      sampleCount             // number of bitstreams in which we counted p_values
  *      toolow                  // p_values that were below alpha
  *      freqPerBin              // uniformity frequency bins

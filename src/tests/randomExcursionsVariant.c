@@ -44,7 +44,7 @@
  * Private stats - stats.txt information for this test
  */
 struct RandomExcursionsVariant_private_stats {
-	bool success[NUMBER_OF_STATES_RND_EXCURSION_VAR]; 	// Success or failure of iteration test for each excursion state
+	bool success[NUMBER_OF_STATES_RND_EXCURSION_VAR];	// Success or failure of iteration test for each excursion state
 	long int counter[NUMBER_OF_STATES_RND_EXCURSION_VAR];	// Counters of visits to each excursion state
 	bool test_possible;					// true --> test is possible for this iteration
 	long int number_of_cycles;				// Number of cycles (and zero crossings) for this iteration
@@ -861,7 +861,7 @@ RandomExcursionsVariant_print(struct state *state)
  * RandomExcursionsVariant_metric_print - print uniformity and proportional information for a tallied count
  *
  * given:
- *      state          		 // run state to test under
+ *      state			// run state to test under
  *      sampleCount             // Number of bitstreams in which we counted p_values
  *      toolow                  // p_values that were below alpha
  *      freqPerBin              // uniformity frequency bins

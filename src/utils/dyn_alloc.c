@@ -48,8 +48,8 @@ static void grow_dyn_array(struct dyn_array *array, long int elms_to_allocate);
  * grow_dyn_array - grow the allocation of a dynamic array by a specified number of elements
  *
  * given:
- *      array           		pointer to the dynamic array
- *      elms_to_allocate	       	number of elements to allocate space for
+ *      array			pointer to the dynamic array
+ *      elms_to_allocate	number of elements to allocate space for
  *
  * The dynamic array allocation will be expanded by new_elem elements.  That data will
  * be zeroized according to the type.
@@ -148,7 +148,7 @@ grow_dyn_array(struct dyn_array *array, long int elms_to_allocate)
  * clear_dyn_array - clears the dynamic array
  *
  * given:
- *      array           		pointer to the dynamic array
+ *      array			pointer to the dynamic array
  *
  * This function does not return on error.
  */
@@ -212,7 +212,7 @@ struct dyn_array *
 create_dyn_array(size_t elm_size, long int chunk, long int start_elm_count, int zeroize)
 {
 	struct dyn_array *ret;		// Created dynamic array to return
-	long int number_of_bytes; 	// Total number of bytes occupied by the initialized array
+	long int number_of_bytes;	// Total number of bytes occupied by the initialized array
 
 	/*
 	 * Check preconditions (firewall) - sanity check args
@@ -348,9 +348,9 @@ append_value(struct dyn_array *array, void *value_to_add)
  * append_array - append the values of a given array (which are of a given type) onto the end of the dynamic array
  *
  * given:
- *      array           	// pointer to the dynamic array
- *      array_to_add_p 		// pointer to the array to add to the end of the dynamic array
- *      array_to_add_size 	// size of the array to add to the end of the dynamic array
+ *      array			// pointer to the dynamic array
+ *      array_to_add_p		// pointer to the array to add to the end of the dynamic array
+ *      array_to_add_size	// size of the array to add to the end of the dynamic array
  *
  * We will add the values of the given array (which are of a given type) onto the
  * end of the dynamic array. We will grow the dynamic array if all allocated values are used.

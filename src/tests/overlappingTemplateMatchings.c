@@ -259,7 +259,7 @@ OverlappingTemplateMatchings_iterate(struct thread_state *thread_state)
 	/*
 	 * Set the v counters to zero.
 	 * NOTE: v[k] counts the number of times the template occurs
-	 * 	 a total of k times cumulatively in the blocks
+	 *	 a total of k times cumulatively in the blocks
 	 */
 	memset(stat.v, 0, sizeof(stat.v));
 

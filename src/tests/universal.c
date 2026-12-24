@@ -875,7 +875,7 @@ Universal_print(struct state *state)
  * Universal_metric_print - print uniformity and proportional information for a tallied count
  *
  * given:
- *      state           	// run state to test under
+ *      state			// run state to test under
  *      sampleCount             // number of bitstreams in which we counted p_values
  *      toolow                  // p_values that were below alpha
  *      freqPerBin              // uniformity frequency bins

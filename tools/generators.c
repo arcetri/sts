@@ -2014,7 +2014,7 @@ Square(BYTE * A, BYTE * B, int L)
 **  LM     Length of M in bytes          *
 **                                       *
 **  NOTE: The integer B must be less     *
-**        than the modulus M.      	 *
+**        than the modulus M.		 *
 **  NOTE: A must be at least 3*LM        *
 **        bytes long.  However, the      *
 **        result stored in A will be     *

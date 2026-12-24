@@ -55,18 +55,18 @@
 /*
  * NOTE: This code was designed to support a MAXTEMPLEN of up to 15.
  *
- * 	 However the number of templates per template length was computed also for
- * 	 higher lengths, up to 31 (see nonOverlappingTemplateMatchings.c).
+ *	 However the number of templates per template length was computed also for
+ *	 higher lengths, up to 31 (see nonOverlappingTemplateMatchings.c).
  *
- * 	 We stopped there because a MAXTEMPLEN bigger than 31 would
- * 	 cause overflow in the code of nonOverlappingTemplateMatchings
- * 	 where the templates are computed starting from their 32-bit
- * 	 ULONG integer value.
+ *	 We stopped there because a MAXTEMPLEN bigger than 31 would
+ *	 cause overflow in the code of nonOverlappingTemplateMatchings
+ *	 where the templates are computed starting from their 32-bit
+ *	 ULONG integer value.
  *
- * 	 Thus, going beyond 31 is likely excessive. It will cause you
- * 	 to run into signed 32 bit issues as well as 64 bit issues.
- * 	 Moreover, the memory requirements and CPU cycles needed
- * 	 for even MAXTEMPLEN of 31 borders on the absurd.
+ *	 Thus, going beyond 31 is likely excessive. It will cause you
+ *	 to run into signed 32 bit issues as well as 64 bit issues.
+ *	 Moreover, the memory requirements and CPU cycles needed
+ *	 for even MAXTEMPLEN of 31 borders on the absurd.
  *
  *       A MAXTEMPLEN of 15 is used here to prevent errors in the code of
  *       nonOverlappingTemplateMatchings. In fact, in computing the variance

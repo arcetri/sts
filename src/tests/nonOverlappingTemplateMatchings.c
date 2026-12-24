@@ -326,7 +326,7 @@ NonOverlappingTemplateMatchings_init(struct state *state)
  * given:
  *      state           // run state to test under
  *      value           // value being test if it is non-periodic
- *      m           	// significant bit count of value
+ *      m		// significant bit count of value
  *
  * NOTE: This function was based on, in part, code from NIST Special Publication 800-22 Revision 1a:
  *
@@ -477,7 +477,7 @@ NonOverlappingTemplateMatchings_iterate(struct thread_state *thread_state)
 	/*
 	 * Step 3: compute the theoretical mean mu and variance sigma_squared
 	 * NOTE: The presence of the term [ 2^(2m) == 1 << m * 2 ] is the reason why MAXTEMPLEN
-	 * 	 cannot be greater than 15 in architectures where long int is 32 bits.
+	 *	 cannot be greater than 15 in architectures where long int is 32 bits.
 	 */
 	stat.mu = (stat.M - m + 1) / ((double) ((long int) 1 << m));
 	stat.sigma_squared = stat.M * (1.0 / ((double) ((long int) 1 << m)) - (2.0 * m - 1.0) / ((double) ((long int) 1 << m * 2)));

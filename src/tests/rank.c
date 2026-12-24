@@ -305,8 +305,8 @@ Rank_iterate(struct thread_state *thread_state)
 	for (k = 0; k < matrix_count; k++) {
 
 		/*
-	 	 * Step 1b: copy bits of each block into a NUMBER_OF_ROWS_RANK * NUMBER_OF_COLS_RANK matrix
-	 	 */
+		 * Step 1b: copy bits of each block into a NUMBER_OF_ROWS_RANK * NUMBER_OF_COLS_RANK matrix
+		 */
 		/* The packed path is equivalent for binary input.  Preserve the
 		 * original validation/error path for non-binary input bytes. */
 		if (state->walk_summary[thread_state->thread_id].invalid == 0) {
@@ -805,7 +805,7 @@ Rank_print(struct state *state)
  * Rank_metric_print - print uniformity and proportional information for a tallied count
  *
  * given:
- *      state           	// run state to test under
+ *      state			// run state to test under
  *      sampleCount             // number of bitstreams in which we counted p_values
  *      toolow                  // p_values that were below alpha
  *      freqPerBin              // uniformity frequency bins

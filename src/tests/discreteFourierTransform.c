@@ -356,7 +356,7 @@ DiscreteFourierTransform_iterate(struct thread_state *thread_state)
 	 * As a consequence, the values of X will be replaces with frequencies.
 	 *
 	 * After the function returns, X will look like (saying that values followed by I are the imaginary parts):
-	 * 	[a, b, bI, c, cI, ..., l, lI] when n is odd
+	 *	[a, b, bI, c, cI, ..., l, lI] when n is odd
 	 *	[a, b, bI, c, cI, ..., l, lI, m] when n is even
 	 */
 	__ogg_fdrffti(n, wsave, ifac);
