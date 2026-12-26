@@ -1,6 +1,6 @@
 ### TL;DR
 
-* **Step 0**: Generate raw binary data into a file, called say: randdata
+#### **Step 0**: Generate raw binary data into a file, called say: randdata
 
 ```
 By "raw binary data" we mean that if your generator had
@@ -13,7 +13,7 @@ you would write/output a single byte of data with the value:
     0x96
 ```
 
-* **Step 1**: Compile STS the code
+#### **Step 1**: Compile STS the code
 
 ```sh
 make clobber all
@@ -23,26 +23,45 @@ make clobber all
 make install
 ```
 
-* **Step 2**: Run the code
+#### **Step 2**: Run the code
 
 ```sh
 ./sts randdata
 ```
 
 
-* **Step 3**: Read the results:
+#### **Step 3**: Read the results:
 
 ```sh
 cat result.txt
 ```
 
-* **Step 4**: Read about any test that may have failed in the PDF file:
+#### **Step 4**: Read about any test that may have failed in the PDF file:
 
 ```
 docs/SP800-22rev1a-improved.pdf
 ```
 
 ---
+
+### Download a pre-built ELF64
+
+Alternatively to compile the suite, a pre-built statically linked ELF64 can be downloaded for x86 or ARM, from here:
+
+- [github.com/robang74/nist-sts-ng/releases](https://github.com/robang74/nist-sts-ng/releases)
+
+In particular, the *after-the-merge* **STS 3.3.0** from build commit
+[72211e0](https://github.com/robang74/nist-sts-ng/releases/tag/72211e0)
+as signed below.
+
+```
+ff08b53ea08356919eb081f9273a0ab7918a1c952c541aef7914172896010332  sts-static-amd64-3.3.0
+a5d5745892d17f58deb9902a500611e66d1801ac15dad3cabd4f71565d392dbe  sts-static-amd64-3.3.0.gz
+424d9f845c7ab6570d0c33d667c92ff3a26a2f33bf098226ebfb4066d1709ca7  sts-static-arm64-3.3.0
+57315a133fe2825c42b6a2b7b8ca151d67e1aabb2fd8cf0c48810fa9fdb2ee53  sts-static-arm64-3.3.0.gz
+```
+
+<br>
 
 ## NIST Statistical Test Suite
 
@@ -427,54 +446,27 @@ folder][generatordata].
 
 ---
 
-## uchaosys and v3.3.0 (or later)
+### uchaosys and v3.3.0 (or later)
 
-[!NOTE]
-
-The `uchaosys` integrates the **24x** [speedup](speedup/)
-(raw estimation) based on the same principle already applied to the
-[nist-sts](https://github.com/robang74/nist-sts/blob/uchaosys/speed-up-assess.md)
-project by
-[AndreiBalan-dev](https://github.com/AndreiBalan-dev/NIST-Statistical-Test-Suite/tree/speed-up-assess).
-This optimization packs bitstreams into 64-bit words and reuses shared
-per-stream summaries, histograms, and bitwise/word-level operations with
-`-O3` compilation while keeping the original floating-point evaluation
-order to produce byte-identical outputs on valid inputs. Finally,
-the static linking has been chosen as default to increase the suite
-portability.
+> [!NOTE]
+> 
+> The `uchaosys` integrates the **24x** [speedup](speedup/) (raw estimation, might vary depending the use-case and the hardware in use) based on the same principle already applied to the [nist-sts](https://github.com/robang74/nist-sts/blob/uchaosys/speed-up-assess.md)
+project by [AndreiBalan-dev](https://github.com/AndreiBalan-dev/NIST-Statistical-Test-Suite/tree/speed-up-assess).
+> This optimization packs bitstreams into 64-bit words and reuses shared per-stream summaries, histograms, and bitwise/word-level operations with `-O3` compilation while keeping the original floating-point evaluation order to produce byte-identical outputs on valid inputs. Finally, the static linking has been chosen as default to increase the suite portability.
 
 Changes (above) have been upstreamed by three pull
 requests [15](https://github.com/arcetri/sts/pull/15),
 [16](https://github.com/arcetri/sts/pull/16) and
 [17](https://github.com/arcetri/sts/pull/17)
 
-- [github.com/robang74/nist-sts-ng/releases](https://github.com/robang74/nist-sts-ng/releases)
+Which include the user-friendly auto-tuning of arguments based on file size.
 
-The pre-built static linked ELF64 binary can be downloaded from Releases.
-
-```
-ff08b53ea08356919eb081f9273a0ab7918a1c952c541aef7914172896010332  sts-static-amd64-3.3.0
-a5d5745892d17f58deb9902a500611e66d1801ac15dad3cabd4f71565d392dbe  sts-static-amd64-3.3.0.gz
-424d9f845c7ab6570d0c33d667c92ff3a26a2f33bf098226ebfb4066d1709ca7  sts-static-arm64-3.3.0
-57315a133fe2825c42b6a2b7b8ca151d67e1aabb2fd8cf0c48810fa9fdb2ee53  sts-static-arm64-3.3.0.gz
-```
-
-In particular, the *after-the-merge* **STS 3.3.0** from build commit
-[72211e0](https://github.com/robang74/nist-sts-ng/releases/tag/72211e0)
-as signed above.
-
-Which also includes the user-friendly auto-tuning of arguments based on file size, for example:
-
-```bash
-dd if=sound_random_src bs=1M of=dt.bin count=16
-
-chmod +x sts-static-amd64-3.3.0
-
-./sts-static-amd64-3.3.0 dt.bin
-```
+---
 
 ### CAUTION in selecting a sound_random_src
 
+> [!WARNING]
+>
 >    **CAUTION**: The use of `/dev/urandom` or `dev/random` may be unsuitable.
 >    Historically, many implementations of `/dev/urandom` and `/dev/random`
 >    have failed to meet the standards of **cryptographically sound random
